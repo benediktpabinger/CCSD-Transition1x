@@ -7,7 +7,12 @@ Transition1x split, which carries no held-out meaning for the OMol25 models, so 
 Spin class is ours, from the D46 label check (results/label_all.csv, class_ours). The 16 TS where our run failed
 have no class and are left out of the low group (5 of them have N_FOD < 0.2; none has N_FOD >= 1).
 
-Output results/training_point_summary.csv
+
+Per N_FOD range (< 0.2, 0.2-0.5, 0.5-1, >= 1; paper Table of 3.1), either class: n_ts, n_checked (our run finished),
+n_lower (our SCF solution more than 1 meV below the OMol25 label) and the median force error of each model over all
+TS in the range.
+
+Output results/training_point_summary.csv, results/training_point_ranges.csv
 
     python pipeline/training_point_summary.py
 """
@@ -43,3 +48,21 @@ with open(f'{RES}/training_point_summary.csv', 'w', newline='') as fh:
     w.writerows(out)
 for r in out:
     print(r)
+
+lab = {r['rxn']: r for r in csv.DictReader(open(f'{RES}/label_all.csv'))}
+out = []
+for name, a, b in (('<0.2', 0, 0.2), ('0.2-0.5', 0.2, 0.5), ('0.5-1', 0.5, 1), ('>=1', 1, np.inf), ('all', 0, np.inf)):
+    R = [r for r in rows if a <= float(r['nfod']) < b]
+    ok = [x for x in {r['rxn'] for r in R} if lab[x]['status'] == 'ok']
+    low = [x for x in ok if float(lab[x]['d_e_mev']) < -1]
+    d = dict(nfod=name, n_ts=len({r['rxn'] for r in R}), n_checked=len(ok), n_lower=len(low),
+             share_lower=round(100 * len(low) / len(ok), 2))
+    for m in ('esen', 'uma-s', 'uma-m', 'mace-omol'):
+        d[f'median_{m}'] = round(float(np.median([1000 * float(r['f_mae']) for r in R if r['model'] == m])), 2)
+    out.append(d)
+with open(f'{RES}/training_point_ranges.csv', 'w', newline='') as fh:
+    w = csv.DictWriter(fh, fieldnames=list(out[0]))
+    w.writeheader()
+    w.writerows(out)
+for r in out:
+    print(*r.values())
