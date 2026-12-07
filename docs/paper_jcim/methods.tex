@@ -34,7 +34,8 @@ Every structure is given to the models as a neutral singlet (charge 0, spin mult
 As a reference without broken-symmetry training data, we also evaluate a MACE model\cite{batatia2022mace} that we trained from scratch on the Transition1x training split at $\omega$B97X/6-31G(d) (MACE-T1x; settings in SI, Section~S6). Its training labels are restricted calculations, so it has never seen a broken-symmetry solution.
 
 % 2.2 Reactions
-% Numbers: fod_ts_all.csv (10,073; shares >= 0.5 / >= 1), stab_*_orca6.csv (2,490 unique, 2,466 agree),
+% Numbers: fod_ts_all.csv (10,073; shares >= 0.5 / >= 1), label_all.csv (9,993 ok, 9,968 same class),
+% stab_*_orca6.csv (2,490 candidate reactions),
 % d24_set.csv + d29_set.csv (groups, depth bins 30/34/33/33, high all bs)
 % TODO verify against Schreiner et al.: CI-NEB at wB97x/6-31G(d), "about 9.6 million"
 \subsection{Reactions}
@@ -46,7 +47,7 @@ Most Transition1x transition states have low multireference character (Figure~\r
 
 \begin{figure}
   \includegraphics[width=0.8\textwidth]{Reactions.png}
-  \caption{Multireference character of 10,009 Transition1x transition states, split by spin class (top), and the share of broken-symmetry transition states against $N_\mathrm{FOD}$ (bottom). Spin class here is from the OMol25 label, $\langle S^2\rangle > 0.05$, which is available for all transition states. For the 2,490 transition states we recomputed, it agrees with our own stability analysis in 2,466 cases (Section~\ref{sec:labelcheck}).}
+  \caption{Multireference character of 10,009 Transition1x transition states, split by spin class (top), and the share of broken-symmetry transition states against $N_\mathrm{FOD}$ (bottom). Spin class here is from the OMol25 label, $\langle S^2\rangle > 0.05$, which is available for all transition states. It agrees with the spin class from our own calculation at 9,968 of the 9,993 transition states where that calculation finished (Section~\ref{sec:labelcheck}).}
   \label{fgr:landscape}
 \end{figure}
 

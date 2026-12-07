@@ -1,20 +1,22 @@
-% Results -- label check. Numbers: results/stab_{s2pos,cshigh,twins,base}_orca6.csv (unique rxn),
-% d_omol_bs_mev > 1 meV for 38, all positive (our solution lower); 24 OMol25 closed -> ours bs, 0 reverse.
+% Results -- label check. Numbers: results/label_all.csv (pipeline/label_all_collect.py), N_FOD from results/fod_ts_all.csv.
+% 10,009 TS, 9,993 ok; |d_e_mev| <= 1 for 9,953; d_e_mev < -1 for 40 (median 121 meV), > 1 for 0;
+% class_omol cs -> class_ours bs 25 (23 of them among the 40), bs -> cs 0.
 \subsection{Evaluation at the Transition1x Transition States}
 \label{sec:labelcheck}
-We recomputed 2{,}490 Transition1x transition states from all four groups with the protocol of Section~2.1. For 2{,}452 of them, the energy agrees with the OMol25 label to within 1\,meV. For the remaining 38, the stability analysis finds a lower solution than the one in OMol25, and 24 of these change from closed-shell to broken-symmetry. Our energy is never above the OMol25 label. The OMol25 labels are therefore reliable for most of these structures, but the guess rotation occasionally misses a lower broken-symmetry solution.
+We recomputed all 10{,}009 Transition1x transition states with the protocol of Section~\ref{sec:dft}. For 16 of them, our calculation did not finish (SI, Section~S1); none of these has $N_\mathrm{FOD} \geq 1$. For 9{,}953 of the remaining 9{,}993, the energy agrees with the OMol25 label to within 1\,meV. For the other 40, the stability analysis finds a lower solution than the one in OMol25, by 121\,meV in the median. Our energy is never above the OMol25 label. In total, 25 transition states change from closed-shell to broken-symmetry, and none in the other direction.
+
+The lower solutions are concentrated at high multireference character. They occur at 4 of the 8{,}426 transition states with $N_\mathrm{FOD} < 0.5$ (0.05\,\%), at 15 of 1{,}394 with $0.5 \leq N_\mathrm{FOD} < 1$ (1.1\,\%), and at 21 of 173 with $N_\mathrm{FOD} \geq 1$ (12\,\%). The OMol25 labels are therefore reliable for almost all of these structures, but at high multireference character the guess rotation misses a lower solution for about one in eight.
 
 % Numbers: results/training_point_summary.csv (pipeline/training_point_summary.py), all 10,009 TS
-At the same structures, we evaluate the models against the OMol25 labels. For closed-shell transition states with low multireference character, the median force error against the OMol25 label is 5--12\,meV/\AA{}. At $N_\mathrm{FOD} \geq 1$, it is 11--25\,meV/\AA{}, 1.9 to 2.3 times the value at low multireference character for all four models (95\,\% confidence intervals 1.7--2.7). The force error therefore rises with multireference character even at structures the models were trained on. MACE-T1x, trained only on restricted $\omega$B97X/6-31G(d) labels, shows the same rise against its own labels at the transition states of its training split: 17.5 to 40.7\,meV/\AA{}, a factor of 2.3 (95\,\% confidence interval 2.1--2.5).
+At the same structures, we evaluate the models against the OMol25 labels. Spin class is from our own calculation. For closed-shell transition states with low multireference character, the median force error against the OMol25 label is 5--12\,meV/\AA{}. At $N_\mathrm{FOD} \geq 1$, it is 11--25\,meV/\AA{}, 1.9 to 2.3 times the value at low multireference character for all four models (95\,\% confidence intervals 1.7--2.7). The force error therefore rises with multireference character even at structures the models were trained on. MACE-T1x, trained only on restricted $\omega$B97X/6-31G(d) labels, shows the same rise against its own labels at the transition states of its training split: 17.5 to 40.7\,meV/\AA{}, a factor of 2.3 (95\,\% confidence interval 2.1--2.5).
 
 % MACE-T1x numbers: results/cause_checks.csv (pipeline/cause_checks.py), Transition1x train split
-% TODO spin class here is OMol25's (group_omol); switch to ours after the D46 label check
-% TODO n: 5,224 low / 173 high per model; state in SI. Closed-shell at N_FOD >= 1: only 16, not reported.
+% Spin class: ours (label_all.csv, class_ours); the 16 failed runs have none and are left out of the low group.
+% TODO n: 5,218 low / 173 high per model; state in SI.
 % TODO assert in checker
 
-% TODO the 2,490 are the candidate pools, larger than the 510 used -> "considered for the four groups"?
 % TODO rxn9718: 2.3 eV lower, <S^2> 1.0 -> 2.0, check by hand before quoting a maximum
-% TODO assert 2490 / 2452 / 38 / 24 / 0.07 meV in the checker
+% TODO assert 10009 / 9993 / 9953 / 40 / 121 / 25 / 4, 15, 21 and their totals in the checker
 
 % Numbers: results/model_ts_summary.csv, quantity == force. Figure: figures/paper/v6_forces.pdf
 \subsection{Force Errors at the Located Transition States}

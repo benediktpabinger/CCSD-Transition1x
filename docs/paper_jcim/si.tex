@@ -18,7 +18,7 @@ end
 The second computes energy and forces (\texttt{EnGrad}) and reads the converged orbitals of the first run (\texttt{MORead}). A gradient run from a fresh guess could converge back to the closed-shell solution. Its forces would then belong to a different solution than the one the spin class was determined on.
 
 \subsection*{ORCA version}
-OMol25 used ORCA 6.0.0\cite{omol25}. In that version, the stability analysis reports spurious negative eigenvalues for $\omega$B97M-V; in a test on 17 structures, 9 runs aborted. ORCA 6.0.1 corrects this. OMol25 itself was not affected, because it did not use the stability analysis.
+OMol25 used ORCA 6.0.0\cite{omol25}. In that version, the stability analysis reports spurious negative eigenvalues for $\omega$B97M-V; in a test on 17 structures, 9 runs aborted. ORCA 6.0.1 corrects this for all but a few structures (see below). OMol25 itself was not affected, because it did not use the stability analysis.
 
 \subsection*{Agreement with the OMol25 labels}
 We recomputed 44 Transition1x transition states with this protocol, and also with ORCA 5.0.4 (Table~S1). Both versions give the same spin class as OMol25 for all 44 structures (27 closed-shell, 17 broken-symmetry). The energy deviates from the OMol25 label by a nearly constant 0.07\,meV, at most 0.1\,meV. The largest force component deviates by at most 0.013\,eV/\AA{}.
@@ -36,6 +36,12 @@ We recomputed 44 Transition1x transition states with this protocol, and also wit
     \hline
   \end{tabular}
 \end{table}
+
+\subsection*{Label check at all Transition1x transition states}
+Of the 10,009 calculations, 9,993 finished. In 8, the iterative solver of the stability analysis diverged. In 6, the stability analysis found a slightly negative eigenvalue ($-0.00002$ to $-0.0007$\,E$_\mathrm{h}$), the restarted SCF returned to the same energy, and ORCA stopped. In 2, the first SCF did not converge. These 16 transition states have $N_\mathrm{FOD}$ between 0.03 and 0.80. At the 9,953 transition states where the energy agrees with the OMol25 label, the mean absolute difference of the force components is 0.00008\,eV/\AA{} in the median. The largest difference of a single force component is 0.09\,eV/\AA{}. The 11 transition states with a difference above 0.02\,eV/\AA{} all have a small but non-zero $\langle S^2\rangle$ in the OMol25 label (0.006--0.04); they lie at the onset of broken symmetry.
+
+% Numbers: results/label_all.csv (status, f_mae, f_max); failure types from the uks_sp.out of the 16 runs in ~/orca6_label_all
+% TODO failure types (8/6/2) and eigenvalue range need a results file for the checker
 
 % Numbers: results/orca6_gate.csv (44 rows, dE6omol_mev, dF6omol, dE65_mev, dF65).
 % TODO 5.0.4 row only if the thesis/5.0.4 is mentioned
