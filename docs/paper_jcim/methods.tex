@@ -31,7 +31,8 @@ We test four machine-learned interatomic potentials trained on OMol25: eSEN-sm-c
 
 Every structure is given to the models as a neutral singlet (charge 0, spin multiplicity 1). The models have no input that distinguishes a closed-shell from a broken-symmetry solution; what they predict for a broken-symmetry reaction follows from the labels they were trained on.
 
-As a control without broken-symmetry training data, we also evaluate a MACE model\cite{batatia2022mace} that we trained from scratch on the Transition1x training split at $\omega$B97X/6-31G(d) (MACE-T1x; settings in SI, Section~S6). Its training labels are restricted calculations, so it has never seen a broken-symmetry solution.
+\paragraph{Control model.}
+The OMol25 training data contain broken-symmetry labels. To test whether these cause the errors we report, we use one further model that has never seen a broken-symmetry solution: a MACE model\cite{batatia2022mace} that we trained from scratch on the Transition1x training split, with the restricted $\omega$B97X/6-31G(d) labels of that dataset (MACE-T1x; settings in SI, Section~S6). It is not one of the four models tested; it appears only in the Discussion.
 
 % 2.2 Reactions
 % Numbers: fod_ts_all.csv (10,073; shares >= 0.5 / >= 1), label_all.csv (9,993 ok, 9,968 same class),
@@ -78,7 +79,7 @@ We first evaluate at the Transition1x transition states, which are part of the O
 \begin{equation}
   \mathrm{MAE}_F = \frac{1}{3N}\sum_{i=1}^{N}\sum_{\alpha=x,y,z} \left| F^\mathrm{model}_{i\alpha} - F^\mathrm{ref}_{i\alpha} \right|,
 \end{equation}
-where $N$ is the number of atoms. $N_\mathrm{FOD}$ is computed at the same structures. MACE-T1x is evaluated in the same way against its own $\omega$B97X/6-31G(d) labels, at the 9,502 Transition1x transition states of its training split.
+where $N$ is the number of atoms. $N_\mathrm{FOD}$ is computed at the same structures. The control model, MACE-T1x, is evaluated in the same way against its own $\omega$B97X/6-31G(d) labels, at the 9,502 Transition1x transition states of its training split.
 
 % 2.4 Transition-state search. Settings: pipeline/fsm_search.py
 \subsection{Transition-State Search}
