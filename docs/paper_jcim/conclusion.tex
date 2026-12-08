@@ -1,0 +1,8 @@
+% 5 Conclusion. DRAFT: this is the summary paragraph agreed on 2026-12-07 as the Discussion opening, moved here
+% on 2026-12-08 so that the Discussion does not repeat the numbers. A closing sentence on what follows is still to write.
+% Numbers: training_point_summary.csv (5--12, 11--25), model_ts_summary.csv (6--13, 21--54, 2--5, 10--31),
+% training_point_ranges.csv (12 %).
+\section{Conclusion}
+\label{sec:conclusion}
+
+We evaluated four models trained on OMol25 at transition states of Transition1x reactions, against DFT at the level of theory they were trained on. Their errors grow with multireference character, measured by $N_\mathrm{FOD}$. This holds already at transition states from the training data, where the median force error of the four models rises from 5--12 to 11--25\,meV/\AA{} between low multireference character and $N_\mathrm{FOD} \geq 1$. At transition states the models locate themselves, the rise is larger: from 6--13 to 21--54\,meV/\AA{} for forces and from 2--5 to 10--31\,meV for barriers. The OMol25 labels are less reliable at these structures too. For 12\,\% of the Transition1x transition states with $N_\mathrm{FOD} \geq 1$, the OMol25 calculation did not reach the lowest SCF solution, which our stability analysis finds. Such labels may contribute to the errors of the models, but they are not the main cause: the errors remain at the reactions whose labels we confirmed, and a control model trained only on restricted labels shows a similar rise. Our results show at which structures the errors arise, but not what causes them.

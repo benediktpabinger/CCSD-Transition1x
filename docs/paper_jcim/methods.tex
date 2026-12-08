@@ -32,7 +32,7 @@ We test four machine-learned interatomic potentials trained on OMol25: eSEN-sm-c
 Every structure is given to the models as a neutral singlet (charge 0, spin multiplicity 1). The models have no input that distinguishes a closed-shell from a broken-symmetry solution; what they predict for a broken-symmetry reaction follows from the labels they were trained on.
 
 \paragraph{Control model.}
-The OMol25 training data contain broken-symmetry labels. To test whether these cause the errors we report, we use one further model that has never seen a broken-symmetry solution: a MACE model\cite{batatia2022mace} that we trained from scratch on the Transition1x training split, with the restricted $\omega$B97X/6-31G(d) labels of that dataset (MACE-T1x; settings in SI, Section~S6). It is not one of the four models tested; it appears only in the Discussion.
+Some OMol25 labels of the Transition1x transition states are not on the lowest SCF solution (Section~\ref{sec:labelcheck}), so this part of the training data is not fully consistent. To test whether this causes the errors we report, we use one further model whose labels are all on the same kind of solution: a MACE model\cite{batatia2022mace} that we trained from scratch on the Transition1x training split, with the restricted $\omega$B97X/6-31G(d) labels of that dataset (MACE-T1x; settings in SI, Section~S6). It is not one of the four models tested; it appears only in Section~\ref{sec:control}.
 
 % 2.2 Reactions
 % Numbers: fod_ts_all.csv (10,073; shares >= 0.5 / >= 1), label_all.csv (9,993 ok, 9,968 same class),
@@ -42,7 +42,7 @@ The OMol25 training data contain broken-symmetry labels. To test whether these c
 \subsection{Reactions}
 \label{sec:reactions}
 
-We draw reactions from Transition1x,\cite{schreiner2022transition1x} a dataset of 10,073 gas-phase reactions of molecules containing C, H, N and O. Transition1x was generated with nudged elastic band calculations at the $\omega$B97X/6-31G(d) level, finished with a climbing image, and stores the structures of all band iterations, about 9.6 million in total. For each reaction, it also provides the reactant, the product and the converged transition state (the climbing image), which we call the Transition1x transition state. OMol25\cite{levine2025omol25} recomputed the Transition1x structures at $\omega$B97M-V/def2-TZVPD and includes them in its training data.
+We draw reactions from Transition1x,\cite{schreiner2022transition1x} a dataset of 10,073 gas-phase reactions of molecules containing C, H, N and O. Transition1x was generated with nudged elastic band calculations at the $\omega$B97X/6-31G(d) level, finished with a climbing image, and stores the structures of all band iterations, about 9.6 million in total. For each reaction, it also provides the reactant, the product and the converged transition state (the climbing image), which we call the Transition1x transition state. OMol25\cite{omol25} recomputed the Transition1x structures at $\omega$B97M-V/def2-TZVPD and includes them in its training data. They are one part of it: OMol25 contains more than 100 million structures, among them other reaction datasets, radicals and metal complexes. We use Transition1x as the test bed; the four models were not trained on it alone.
 
 Most Transition1x transition states have low multireference character (Figure~\ref{fgr:landscape}): 16\,\% have $N_\mathrm{FOD} \geq 0.5$ and 2\,\% have $N_\mathrm{FOD} \geq 1$, and broken symmetry becomes common only at high $N_\mathrm{FOD}$. A random sample would therefore contain few of the reactions we are interested in.
 
@@ -75,7 +75,7 @@ We therefore draw 510 reactions so that the set covers low and high multireferen
 % label check: job_label_all.sh (D46), all 10,009 TS
 \subsection{Evaluation at the Transition1x Transition States}
 \label{sec:evalt1x}
-We first evaluate at the Transition1x transition states, which are part of the OMol25 training data. To check the reference, we recompute all 10,009 of them with the protocol of Section~\ref{sec:dft} and compare energy, forces and spin class with the OMol25 labels. To measure how well the models fit their training data, we evaluate each model at the same transition states and compare with the OMol25 labels. The \emph{force error} is the mean absolute difference between model and reference force components,
+We first evaluate at the Transition1x transition states, which are part of the OMol25 training data. To check the reference, we recompute all 10,009 of them with the protocol of Section~\ref{sec:dft} and compare energy, forces and spin class with the OMol25 labels. To measure how well the models fit this part of their training data, we evaluate each model at the same transition states and compare with the OMol25 labels. The \emph{force error} is the mean absolute difference between model and reference force components,
 \begin{equation}
   \mathrm{MAE}_F = \frac{1}{3N}\sum_{i=1}^{N}\sum_{\alpha=x,y,z} \left| F^\mathrm{model}_{i\alpha} - F^\mathrm{ref}_{i\alpha} \right|,
 \end{equation}
