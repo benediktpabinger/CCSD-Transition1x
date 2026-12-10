@@ -75,7 +75,11 @@ We therefore draw 510 reactions so that the set covers low and high multireferen
 % label check: job_label_all.sh (D46), all 10,009 TS
 \subsection{Evaluation at the Transition1x Transition States}
 \label{sec:evalt1x}
-We first evaluate at the Transition1x transition states, which are part of the OMol25 training data. To check the reference, we recompute all 10,009 of them with the protocol of Section~\ref{sec:dft} and compare energy, forces and spin class with the OMol25 labels. To measure how well the models fit this part of their training data, we evaluate each model at the same transition states and compare with the OMol25 labels. The \emph{force error} is the mean absolute difference between model and reference force components,
+We first evaluate at the Transition1x transition states, which are part of the OMol25 training data. We make two comparisons there, and each tests something different.
+
+The first comparison tests the OMol25 labels and does not involve the models. We recompute all 10,009 transition states with the protocol of Section~\ref{sec:dft} and compare energy, forces and spin class with the OMol25 labels. This shows whether a label is on the SCF solution that our stability analysis finds, or on a solution of higher energy.
+
+The second comparison tests the models. We evaluate each model at the same transition states and compare its forces with the OMol25 labels. The models were trained on these labels, so this error shows how well a model reproduces this part of its training data. The \emph{force error} is the mean absolute difference between model and reference force components,
 \begin{equation}
   \mathrm{MAE}_F = \frac{1}{3N}\sum_{i=1}^{N}\sum_{\alpha=x,y,z} \left| F^\mathrm{model}_{i\alpha} - F^\mathrm{ref}_{i\alpha} \right|,
 \end{equation}
