@@ -49,9 +49,42 @@ Of the 10,009 calculations, 9,993 finished. In 8, the iterative solver of the st
 % TODO the 38 lower solutions (table) go to S2 next to the label check
 
 \section{S2\quad Reaction Selection}
-Candidates were chosen with $N_\mathrm{FOD}$ and the OMol25 $\langle S^2\rangle$, which is available for every transition state.
-% TODO: depth bins (1-10, 10-43, 43-300, >300 meV: 30/34/33/33), twin rule (within 0.05, same heavy-atom
-% count where possible, no reuse), seed 0, candidate pools (s2pos 1,271, cshigh 656, twins 364, base 200)
+% Numbers: results/{s2pos,cshigh,twins,base}_selection.csv (selected), results/stab_{s2pos,cshigh,twins,base}_orca6.csv
+% (finished; union 2,490, one reaction in both twins and base; group_ours 1,174 bs / 1,316 closed),
+% results/d24_set.csv + results/d29_set.csv (510 reactions, depth bins, twin N_FOD differences),
+% scripts pipeline/mk_stab_tasks.py, mk_twins_tasks.py, mk_pilot.py, mk_d24.py, mk_d29.py (all seed 0). TODO checker.
+The 510 reactions were selected in two steps. We first chose candidate reactions and computed the spin class of their Transition1x transition states with the protocol of Section~S1. We then drew the four groups from these candidates. This selection was made before the label check of the main text. For the label check, we later applied the same protocol to all remaining Transition1x transition states. The spin class from our own calculation was therefore available for 2,490 reactions when the set was drawn, and is available for 9,993 now.
+
+\subsection*{Candidates}
+$N_\mathrm{FOD}$ was computed for all reactions. Candidates were chosen with $N_\mathrm{FOD}$ and the OMol25 $\langle S^2\rangle$, which is available for every transition state. Table~S2 lists the four candidate sets. One reaction is in two sets, so 2,500 reactions were selected, and the calculation finished for 2,490 of them. Of these, 1,174 are broken-symmetry and 1,316 closed-shell in our calculation.
+
+\begin{table}[h]
+  \caption{Candidate sets. $\langle S^2\rangle$ is the OMol25 value at the Transition1x transition state.}
+  \label{tab:S2}
+  \begin{tabular}{p{9.5cm}rr}
+    \hline
+    Set & Selected & Finished \\
+    \hline
+    All reactions with $\langle S^2\rangle > 0.001$ & 1,278 & 1,271 \\
+    All reactions with $\langle S^2\rangle \leq 0.001$ and $N_\mathrm{FOD} > 0.5$ & 658 & 656 \\
+    For each reaction with $\langle S^2\rangle > 0.001$ and $N_\mathrm{FOD} < 0.5$, the reaction with $\langle S^2\rangle \leq 0.001$ of nearest $N_\mathrm{FOD}$ & 365 & 364 \\
+    Random sample of reactions with $\langle S^2\rangle \leq 0.001$ and $N_\mathrm{FOD} < 0.2$ & 200 & 200 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsection*{Groups}
+All groups use the spin class from our own calculation. All random draws use a fixed seed.
+
+\emph{Broken-symmetry} (130 reactions). We call the energy of the closed-shell solution minus that of the broken-symmetry solution the depth of the broken-symmetry solution. The reactions were drawn at random from the broken-symmetry candidates in four bins of this depth: 30 with 1--10\,meV, 34 with 10--43\,meV, 33 with 43--300\,meV and 33 above 300\,meV. Only reactions with a closed-shell twin were drawn.
+
+\emph{Closed-shell twins} (130 reactions). For each broken-symmetry reaction, the twin is the closed-shell candidate of nearest $N_\mathrm{FOD}$, at most 0.05 away, with the same number of heavy atoms where such a candidate exists. Each candidate is used once. A candidate counts as closed-shell here if the stability analysis finds its closed-shell solution stable. The $N_\mathrm{FOD}$ of the two reactions of a pair differs by 0.0005 in the median and by 0.039 at most.
+
+\emph{Baseline} (150 reactions). Drawn at random from the 200 candidates with $N_\mathrm{FOD} < 0.2$, all of which are closed-shell in our calculation.
+
+\emph{High multireference} (100 reactions). Closed-shell reactions are rare at high $N_\mathrm{FOD}$, so few broken-symmetry reactions there have a twin. Of the 165 broken-symmetry candidates with $N_\mathrm{FOD} \geq 1$, only 7 are in the broken-symmetry group, and none has $N_\mathrm{FOD}$ above 1.16. We therefore drew 100 further reactions at random from the broken-symmetry candidates with $N_\mathrm{FOD} \geq 1$, without twins.
+
+The set is a sample stratified by multireference character and spin class, not a random sample of Transition1x. We therefore report results by group and against $N_\mathrm{FOD}$.
 
 \section{S3\quad Transition-State Search}
 The search follows Marks et al.\cite{marks2026fsm} and uses ML-FSM 1.0.1\cite{marks2026fsm} and Sella 2.6.0\cite{hermes2022sella} with ASE.
@@ -80,7 +113,7 @@ The search follows Marks et al.\cite{marks2026fsm} and uses ML-FSM 1.0.1\cite{ma
 
 \section{S4\quad Located Transition States}
 
-\paragraph{Converged searches.} Of 2,040 searches (510 reactions, four models), 1,672 located a transition state (Table~S2). Of the 368 failures, 367 occurred while the freezing string was built: the back transformation from redundant internal coordinates to Cartesian coordinates did not converge within 200 iterations. These failures come from 102 reactions, 81 of which fail on all four models, so they depend on the reaction geometry rather than the model. The high-multireference group is affected least (38 of 400 searches, against 99 of 600 for the baseline, 125 of 520 for the closed-shell twins and 106 of 520 for the broken-symmetry group). One further search reached the step limit of Sella. For 10 of these, the DFT gradient calculation did not finish, leaving 1,662 located transition states with a DFT force. For 4 more, the DFT gradient at the reactant is missing, leaving 1,658 barriers.
+\paragraph{Converged searches.} Of 2,040 searches (510 reactions, four models), 1,672 located a transition state (Table~S4). Of the 368 failures, 367 occurred while the freezing string was built: the back transformation from redundant internal coordinates to Cartesian coordinates did not converge within 200 iterations. These failures come from 102 reactions, 81 of which fail on all four models, so they depend on the reaction geometry rather than the model. The high-multireference group is affected least (38 of 400 searches, against 99 of 600 for the baseline, 125 of 520 for the closed-shell twins and 106 of 520 for the broken-symmetry group). One further search reached the step limit of Sella. For 10 of these, the DFT gradient calculation did not finish, leaving 1,662 located transition states with a DFT force. For 4 more, the DFT gradient at the reactant is missing, leaving 1,658 barriers.
 
 \paragraph{Check for the intended saddle.} Each converged structure is checked on the model surface, in double precision:
 \begin{enumerate}
