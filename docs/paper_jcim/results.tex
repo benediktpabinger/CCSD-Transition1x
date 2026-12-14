@@ -3,43 +3,59 @@
 % 3.1 Numbers: results/training_point_summary.csv, results/training_point_ranges.csv (pipeline/training_point_summary.py), all 10,009 TS
 \subsection{Force Errors at the Transition1x Transition States}
 \label{sec:t1xforces}
-At the Transition1x transition states, we compare the forces of the models with the OMol25 labels, which they were trained on. The median force error rises steadily with $N_\mathrm{FOD}$ for all four models (Table~\ref{tbl:t1xts}). At $N_\mathrm{FOD} \geq 1$, it is 1.9 to 2.3 times the value at low multireference character, by which we mean closed-shell transition states with $N_\mathrm{FOD} < 0.2$ (95\,\% confidence intervals between 1.7 and 2.7). The force error therefore rises with multireference character even at structures the models were trained on. The two label-check columns of Table~\ref{tbl:t1xts} are discussed in Section~\ref{sec:labelcheck}.
+% Numbers: results/training_point_summary.csv (low/high, n 5,218 / 173), results/training_point_bscs.csv (pairs),
+% both from pipeline/training_point_summary.py. Figure: figures/paper/v6_t1x_forces.pdf (pipeline/plot_t1x_forces_v6.py).
+% Spin class: ours (label_all.csv, class_ours); the 16 failed runs have none and are left out.
+% Pairs: 647 of 744 broken-symmetry TS in the range, partner within 0.02 in N_FOD, median N_FOD 0.61 / 0.61.
+% With the plain window instead of pairs the medians of N_FOD differ (0.65 / 0.51), so the window is not used here.
+% TODO assert in checker
+Figure~\ref{fgr:t1xforces} shows the force error of each model at the Transition1x transition states against $N_\mathrm{FOD}$ at the same structure. Here, the reference is the OMol25 label, which the models were trained on. For closed-shell transition states with low multireference character, by which we mean $N_\mathrm{FOD} < 0.2$, the median force error is 5--12\,meV/\AA{}. It rises steadily with $N_\mathrm{FOD}$. At $N_\mathrm{FOD} \geq 1$, the median force error is 11--25\,meV/\AA{}, 1.9 to 2.3 times the value at low multireference character for all four models (Table~\ref{tbl:ratios}). The force error therefore rises with multireference character even at structures the models were trained on.
 
+Broken-symmetry transition states usually have higher $N_\mathrm{FOD}$ than closed-shell ones. To separate the effect of the spin class from that of $N_\mathrm{FOD}$, we pair each broken-symmetry transition state in the range $0.4 \leq N_\mathrm{FOD} < 0.9$ with a closed-shell one whose $N_\mathrm{FOD}$ differs by at most 0.02. This gives 647 pairs. The median force error of the broken-symmetry transition states is 1.05 to 1.11 times that of their closed-shell partners, and for eSEN and UMA-S the confidence interval includes 1 (Table~\ref{tbl:ratios}). At these structures, the spin class therefore adds little to the force error beyond $N_\mathrm{FOD}$.
+
+\begin{figure}
+  \includegraphics[width=\textwidth]{v6_t1x_forces.pdf}
+  \caption{Force error of each model at the Transition1x transition states against $N_\mathrm{FOD}$ at the same structure, split by spin class. Force error: mean absolute difference between model and OMol25 force components. Lines show the running median (window $N_\mathrm{FOD} \pm 0.1$, at least 15 structures), bands the 25th to 75th percentile. Structures with errors above 100\,meV/\AA{} are shown as triangles at the upper edge.}
+  \label{fgr:t1xforces}
+\end{figure}
+
+% Table: results/training_point_summary.csv, training_point_bscs.csv (first block), results/model_ts_summary.csv (second and third).
+% TODO assert all table numbers in the checker
 \begin{table}
-  \caption{Label check and model force errors at the Transition1x transition states by $N_\mathrm{FOD}$. Checked: transition states for which our calculation finished. Lower: those for which the stability analysis finds an SCF solution more than 1\,meV below the OMol25 label. Force error: median over all transition states in the range, of either spin class, against the OMol25 label. For $N_\mathrm{FOD} < 0.2$, the medians of the closed-shell transition states alone are the same to the digits shown.}
-  \label{tbl:t1xts}
-  \begin{tabular}{lrrcccc}
+  \caption{Median force and barrier errors at low and high multireference character with the number of structures $n$, their ratio, and the ratio of broken-symmetry (BS) to closed-shell (CS) medians at $0.4 \leq N_\mathrm{FOD} < 0.9$ with 95\,\% bootstrap confidence intervals and the median $N_\mathrm{FOD}$ of each class. At the Transition1x transition states, the BS/CS ratio is taken over 647 pairs matched in $N_\mathrm{FOD}$, at the located transition states over all structures in the range.}
+  \label{tbl:ratios}
+  \begin{tabular}{lrcrcccc}
     \hline
-    & \multicolumn{2}{c}{Label check} & \multicolumn{4}{c}{Median force error (meV/\AA{})} \\
-    $N_\mathrm{FOD}$ & Checked & Lower & eSEN & UMA-S & UMA-M & MACE-OMol \\
+    & \multicolumn{2}{c}{Low MR} & \multicolumn{2}{c}{High MR} & & \multicolumn{2}{c}{Both classes} \\
+    & \multicolumn{2}{c}{CS, $N_\mathrm{FOD} < 0.2$} & \multicolumn{2}{c}{$N_\mathrm{FOD} \geq 1$} & & \multicolumn{2}{c}{$0.4 \leq N_\mathrm{FOD} < 0.9$} \\
+    Model & $n$ & median & $n$ & median & High/low & BS/CS & $N_\mathrm{FOD}$ BS/CS \\
     \hline
-    $< 0.2$   & 5{,}226 &  2 (0.04\,\%) & 11.9 &  8.2 &  5.0 & 10.3 \\
-    0.2--0.5  & 3{,}200 &  2 (0.06\,\%) & 15.8 & 10.9 &  6.5 & 13.8 \\
-    0.5--1    & 1{,}394 & 15 (1.1\,\%)  & 19.8 & 13.4 &  8.2 & 17.6 \\
-    $\geq 1$  &     173 & 21 (12\,\%)   & 25.1 & 15.8 & 10.9 & 23.4 \\
+    \multicolumn{8}{l}{Force error at the Transition1x transition states (meV/\AA{})} \\
+    eSEN      & 5{,}218 & 11.9 & 173 & 25.1 & 2.1 & 1.05 [0.96--1.12] & 0.61/0.61 \\
+    UMA-S     & 5{,}218 &  8.2 & 173 & 15.8 & 1.9 & 1.06 [0.96--1.13] & 0.61/0.61 \\
+    UMA-M     & 5{,}218 &  5.0 & 173 & 10.9 & 2.2 & 1.10 [1.02--1.17] & 0.61/0.61 \\
+    MACE-OMol & 5{,}218 & 10.3 & 173 & 23.4 & 2.3 & 1.11 [1.02--1.19] & 0.61/0.61 \\
     \hline
-    All       & 9{,}993 & 40 (0.4\,\%)  & 14.0 &  9.7 &  5.9 & 12.2 \\
+    \multicolumn{8}{l}{Force error at the located transition states (meV/\AA{})} \\
+    eSEN      & 128 & 12.7 & 113 & 39.6 & 3.1 & 1.29 [1.03--1.86] & 0.64/0.63 \\
+    UMA-S     & 132 &  9.5 & 114 & 37.2 & 3.9 & 1.61 [1.07--2.24] & 0.65/0.65 \\
+    UMA-M     & 130 &  5.6 & 116 & 21.0 & 3.7 & 1.22 [1.02--1.64] & 0.66/0.69 \\
+    MACE-OMol & 129 & 12.2 & 117 & 53.6 & 4.4 & 1.36 [1.11--1.97] & 0.66/0.62 \\
+    \hline
+    \multicolumn{8}{l}{Barrier error at the located transition states (meV)} \\
+    eSEN      & 128 &  3.7 & 113 & 18.1 & 4.9 & 2.40 [1.48--3.51] & 0.64/0.63 \\
+    UMA-S     & 132 &  2.0 & 114 & 15.3 & 7.5 & 2.34 [1.65--3.54] & 0.65/0.65 \\
+    UMA-M     & 130 &  3.3 & 115 &  9.8 & 3.0 & 1.15 [0.84--1.99] & 0.66/0.69 \\
+    MACE-OMol & 129 &  4.8 & 117 & 30.9 & 6.4 & 1.14 [0.89--1.98] & 0.65/0.62 \\
     \hline
   \end{tabular}
 \end{table}
 
-% Low group of the factor: closed-shell, N_FOD < 0.2, 5,218 TS; the first table row has all 5,231 (medians equal to the digit shown).
-
-% Spin class: ours (label_all.csv, class_ours); the 16 failed runs have none and are left out of the low group.
-% Without the 21: results/label_robustness.csv (pipeline/label_robustness.py), where == t1x_ts, set == without40;
-% n_high 152, median_high 9.4--21.9, ratio 1.79--1.96 (CIs 1.56--2.43).
-% TODO n: 5,218 low / 173 high per model; state in SI.
-% TODO assert in checker
-
-% TODO rxn9718: 2.3 eV lower, <S^2> 1.0 -> 2.0, check by hand before quoting a maximum
-% TODO assert 10009 / 9993 / 9953 / 40 / 121 / 25 and all table numbers in the checker
-
-% Numbers: results/model_ts_summary.csv, quantity == force. Figure: figures/paper/v6_forces.pdf
 \subsection{Force Errors at the Located Transition States}
 \label{sec:forces}
-Figure~\ref{fgr:forces} shows the force error of each model at its located transition states against $N_\mathrm{FOD}$ at the same structure. For closed-shell transition states with low multireference character, the median force error is 6--13\,meV/\AA{}. It rises with $N_\mathrm{FOD}$ and is largest around $N_\mathrm{FOD} = 1$--1.2. The few structures above $N_\mathrm{FOD} = 1.5$ have lower errors again, although mostly still above those at low $N_\mathrm{FOD}$. At $N_\mathrm{FOD} \geq 1$, the median force error is 21--54\,meV/\AA{}, three to four times the value at low multireference character for all four models (Table~\ref{tbl:ratios}), compared with about two times at the Transition1x transition states (Section~\ref{sec:t1xforces}). UMA-M has the smallest force errors at both low and high multireference character, and MACE-OMol the largest at high multireference character, but the relative increase is similar for all models.
+Figure~\ref{fgr:forces} shows the force error of each model at its located transition states against $N_\mathrm{FOD}$ at the same structure. For closed-shell transition states with low multireference character, the median force error is 6--13\,meV/\AA{}. It rises with $N_\mathrm{FOD}$ and is largest around $N_\mathrm{FOD} = 1$--1.2. The few structures above $N_\mathrm{FOD} = 1.5$ have lower errors again, although mostly still above those at low $N_\mathrm{FOD}$. At $N_\mathrm{FOD} \geq 1$, the median force error is 21--54\,meV/\AA{}, three to four times the value at low multireference character for all four models (Table~\ref{tbl:ratios}). UMA-M has the smallest force errors at both low and high multireference character, and MACE-OMol the largest at high multireference character, but the relative increase is similar for all models.
 
-Broken-symmetry transition states usually have higher $N_\mathrm{FOD}$ than closed-shell ones. To separate the effect of the spin class from that of $N_\mathrm{FOD}$, we compare the two classes in the range $0.4 \leq N_\mathrm{FOD} < 0.9$, where both occur with nearly the same median $N_\mathrm{FOD}$ (Table~\ref{tbl:ratios}). In this range, broken-symmetry transition states still have larger force errors. Their median is 1.2 to 1.6 times that of closed-shell ones, depending on the model. A regression on $N_\mathrm{FOD}$ and spin class and pairs matched in $N_\mathrm{FOD}$ give similar factors (SI). The larger force errors at broken-symmetry transition states therefore do not follow from their higher $N_\mathrm{FOD}$ alone.
+At the located transition states, we compare the two spin classes in the range $0.4 \leq N_\mathrm{FOD} < 0.9$, where both occur with nearly the same median $N_\mathrm{FOD}$ (Table~\ref{tbl:ratios}). In this range, broken-symmetry transition states have larger force errors. Their median is 1.2 to 1.6 times that of closed-shell ones, depending on the model, against 1.05 to 1.11 times at the Transition1x transition states. A regression on $N_\mathrm{FOD}$ and spin class and pairs matched in $N_\mathrm{FOD}$ give similar factors (SI). The larger force errors at broken-symmetry transition states therefore do not follow from their higher $N_\mathrm{FOD}$ alone.
 % Median N_FOD, regression and matched pairs: results/bs_vs_cs_matched.csv (pipeline/bs_vs_cs_matched.py)
 % TODO SI paragraph for it (several matched-pair intervals include 1), checker
 
@@ -49,27 +65,6 @@ Broken-symmetry transition states usually have higher $N_\mathrm{FOD}$ than clos
   \label{fgr:forces}
 \end{figure}
 
-\begin{table}
-  \caption{Median force and barrier errors at low and high multireference character and their ratio, and the ratio of broken-symmetry (BS) to closed-shell (CS) medians where both classes occur, with 95\,\% bootstrap confidence intervals and the median $N_\mathrm{FOD}$ of each class in that range.}
-  \label{tbl:ratios}
-  \begin{tabular}{llccccc}
-    \hline
-    & & Low MR & High MR & & \multicolumn{2}{c}{Both classes} \\
-    & & CS, $N_\mathrm{FOD} < 0.2$ & $N_\mathrm{FOD} \geq 1$ & & \multicolumn{2}{c}{$0.4 \leq N_\mathrm{FOD} < 0.9$} \\
-    & Model & median & median & High/low & BS/CS & $N_\mathrm{FOD}$ BS/CS \\
-    \hline
-    Force (meV/\AA{}) & eSEN      & 12.7 & 39.6 & 3.1 & 1.29 [1.03--1.86] & 0.64/0.63 \\
-                      & UMA-S     &  9.5 & 37.2 & 3.9 & 1.61 [1.07--2.24] & 0.65/0.65 \\
-                      & UMA-M     &  5.6 & 21.0 & 3.7 & 1.22 [1.02--1.64] & 0.66/0.69 \\
-                      & MACE-OMol & 12.2 & 53.6 & 4.4 & 1.36 [1.11--1.97] & 0.66/0.62 \\
-    \hline
-    Barrier (meV)     & eSEN      &  3.7 & 18.1 & 4.9 & 2.40 [1.48--3.51] & 0.64/0.63 \\
-                      & UMA-S     &  2.0 & 15.3 & 7.5 & 2.34 [1.65--3.54] & 0.65/0.65 \\
-                      & UMA-M     &  3.3 &  9.8 & 3.0 & 1.15 [0.84--1.99] & 0.66/0.69 \\
-                      & MACE-OMol &  4.8 & 30.9 & 6.4 & 1.14 [0.89--1.98] & 0.65/0.62 \\
-    \hline
-  \end{tabular}
-\end{table}
 
 % TODO n per model and range (n_low 128-132, n_high 113-117, n_bs 69-80, n_cs 50-54) -> SI table
 % TODO assert all table numbers in the checker
@@ -102,7 +97,24 @@ In the range $0.4 \leq N_\mathrm{FOD} < 0.9$, where both spin classes occur with
 \label{sec:labelcheck}
 One possible cause of the rise is wrong training labels. OMol25 did not run a stability analysis (Section~\ref{sec:dft}), so a label can be on an SCF solution that is not the lowest. To test this, we recomputed all 10{,}009 Transition1x transition states with the protocol of Section~\ref{sec:dft}. For 16 of them, our calculation did not finish (SI, Section~S1), and none of these has $N_\mathrm{FOD} \geq 1$. For 9{,}953 of the remaining 9{,}993, the energy agrees with the OMol25 label to within 1\,meV. For the other 40, the stability analysis finds an SCF solution lower in energy than the one in OMol25, by 121\,meV in the median. Our energy is never above the OMol25 label. In total, 25 transition states change from closed-shell to broken-symmetry, and none in the other direction.
 
-These 40 transition states are concentrated at high multireference character (Table~\ref{tbl:t1xts}). Their share rises from below 0.1\,\% at $N_\mathrm{FOD} < 0.5$ to 12\,\% at $N_\mathrm{FOD} \geq 1$. The OMol25 labels are therefore on the lowest solution we find for almost all transition states, but not for 12\,\% of those with $N_\mathrm{FOD} \geq 1$.
+These 40 transition states are concentrated at high multireference character (Table~\ref{tbl:labels}). Their share rises from below 0.1\,\% at $N_\mathrm{FOD} < 0.5$ to 12\,\% at $N_\mathrm{FOD} \geq 1$. The OMol25 labels are therefore on the lowest solution we find for almost all transition states, but not for 12\,\% of those with $N_\mathrm{FOD} \geq 1$.
+
+\begin{table}
+  \caption{Label check at the Transition1x transition states by $N_\mathrm{FOD}$. Checked: transition states for which our calculation finished. Lower: those for which the stability analysis finds an SCF solution more than 1\,meV below the OMol25 label.}
+  \label{tbl:labels}
+  \begin{tabular}{lrr}
+    \hline
+    $N_\mathrm{FOD}$ & Checked & Lower \\
+    \hline
+    $< 0.2$   & 5{,}226 &  2 (0.04\,\%) \\
+    0.2--0.5  & 3{,}200 &  2 (0.06\,\%) \\
+    0.5--1    & 1{,}394 & 15 (1.1\,\%)  \\
+    $\geq 1$  &     173 & 21 (12\,\%)   \\
+    \hline
+    All       & 9{,}993 & 40 (0.4\,\%)  \\
+    \hline
+  \end{tabular}
+\end{table}
 
 Without the affected reactions, the errors of the models are only slightly lower. At the Transition1x transition states, the force error at $N_\mathrm{FOD} \geq 1$ is 1.8 to 2.0 times the value at low multireference character without the 21 affected transition states, against 1.9 to 2.3 times with them. At the located transition states, 12 to 16 structures per model at $N_\mathrm{FOD} \geq 1$ belong to the 40 affected reactions. Without them, the median force error at $N_\mathrm{FOD} \geq 1$ is 20--46\,meV/\AA{}, 2.9 to 3.8 times the value at low multireference character, against 3.1 to 4.4 times with them. The median barrier error is 8--27\,meV, 2.4 to 6.6 times the value at low multireference character, against 3.0 to 7.5 times with them. The share of barriers outside chemical accuracy is 5\,\% (UMA-M), 16\,\% (UMA-S), 20\,\% (eSEN) and 33\,\% (MACE-OMol), against 11, 21, 27 and 38\,\% with them.
 
@@ -114,4 +126,4 @@ This does not rule the labels out. A model trained on inconsistent labels may al
 % Numbers: results/cause_checks.csv (17.5, 40.7, 2.3 [2.1-2.5]), SI S6 (n = 4,946 / 167), training_point_summary.csv (1.9-2.3).
 % TODO the low group uses the OMol25 spin class (closed-shell and N_FOD < 0.2); say so in SI S6.
 % TODO assert these numbers in the checker
-The control model MACE-T1x (Section~\ref{sec:dft}) is a MACE model that we trained on the restricted $\omega$B97X/6-31G(d) labels of Transition1x. Its labels are all restricted and therefore consistent. At the 9,502 transition states of its training split, its median force error against its own labels rises from 17.5\,meV/\AA{} at low multireference character ($n = 4{,}946$) to 40.7\,meV/\AA{} at $N_\mathrm{FOD} \geq 1$ ($n = 167$), a factor of 2.3 (95\,\% interval 2.1--2.5). The four OMol25 models rise by factors of 1.9--2.3 at the Transition1x transition states (Table~\ref{tbl:t1xts}). The absolute errors are not comparable, because the level of theory, the architecture and the amount of training data differ. The rise with $N_\mathrm{FOD}$ is similar. This indicates that inconsistent labels are not required to produce it.
+The control model MACE-T1x (Section~\ref{sec:dft}) is a MACE model that we trained on the restricted $\omega$B97X/6-31G(d) labels of Transition1x. Its labels are all restricted and therefore consistent. At the 9,502 transition states of its training split, its median force error against its own labels rises from 17.5\,meV/\AA{} at low multireference character ($n = 4{,}946$) to 40.7\,meV/\AA{} at $N_\mathrm{FOD} \geq 1$ ($n = 167$), a factor of 2.3 (95\,\% interval 2.1--2.5). The four OMol25 models rise by factors of 1.9--2.3 at the Transition1x transition states (Table~\ref{tbl:ratios}). The absolute errors are not comparable, because the level of theory, the architecture and the amount of training data differ. The rise with $N_\mathrm{FOD}$ is similar. This indicates that inconsistent labels are not required to produce it.

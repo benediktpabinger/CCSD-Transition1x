@@ -12,7 +12,12 @@ Per N_FOD range (< 0.2, 0.2-0.5, 0.5-1, >= 1; paper Table of 3.1), either class:
 n_lower (our SCF solution more than 1 meV below the OMol25 label) and the median force error of each model over all
 TS in the range.
 
-Output results/training_point_summary.csv, results/training_point_ranges.csv
+Broken-symmetry against closed-shell at the same N_FOD (paper 3.1, second paragraph): every broken-symmetry TS with
+0.4 <= N_FOD < 0.9 (class ours) is paired with the closed-shell TS of nearest N_FOD, at most 0.02 away, each
+closed-shell TS used once (0.02 keeps the median N_FOD of the two sides equal; with 0.05 they differ by 0.03; broken-symmetry TS taken from high to low N_FOD,
+those without a partner are left out). bs_cs = median(BS) / median(CS) over the pairs, 95 % bootstrap CI over pairs.
+
+Output results/training_point_summary.csv, results/training_point_ranges.csv, results/training_point_bscs.csv
 
     python pipeline/training_point_summary.py
 """
@@ -66,3 +71,34 @@ with open(f'{RES}/training_point_ranges.csv', 'w', newline='') as fh:
     w.writerows(out)
 for r in out:
     print(*r.values())
+
+out = []
+for m in ('esen', 'uma-s', 'uma-m', 'mace-omol'):
+    R = [(float(r['nfod']), 1000 * float(r['f_mae']), ours[r['rxn']]) for r in rows if r['model'] == m and r['rxn'] in ours]
+    bs = sorted([(x, f) for x, f, c in R if c == 'bs' and 0.4 <= x < 0.9], reverse=True)
+    cs = np.array(sorted((x, f) for x, f, c in R if c == 'cs'))
+    used = np.zeros(len(cs), bool)
+    P = []
+    for x, f in bs:
+        free = np.where(~used & (np.abs(cs[:, 0] - x) <= 0.02))[0]
+        if len(free):
+            j = free[np.argmin(np.abs(cs[free, 0] - x))]
+            used[j] = True
+            P.append((x, f, cs[j, 0], cs[j, 1]))
+    P = np.array(P)
+    boot = []
+    for _ in range(5000):
+        k = rng.integers(0, len(P), len(P))
+        boot.append(np.median(P[k, 1]) / np.median(P[k, 3]))
+    out.append(dict(model=m, n_bs=len(bs), n_pairs=len(P), nfod_bs=round(float(np.median(P[:, 0])), 2),
+                    nfod_cs=round(float(np.median(P[:, 2])), 2), median_bs=round(float(np.median(P[:, 1])), 2),
+                    median_cs=round(float(np.median(P[:, 3])), 2),
+                    bs_cs=round(float(np.median(P[:, 1]) / np.median(P[:, 3])), 2),
+                    bs_cs_lo=round(float(np.percentile(boot, 2.5)), 2), bs_cs_hi=round(float(np.percentile(boot, 97.5)), 2),
+                    max_dnfod=round(float(np.abs(P[:, 0] - P[:, 2]).max()), 3)))
+with open(f'{RES}/training_point_bscs.csv', 'w', newline='') as fh:
+    w = csv.DictWriter(fh, fieldnames=list(out[0]))
+    w.writeheader()
+    w.writerows(out)
+for r in out:
+    print(r)
