@@ -1,264 +1,3 @@
-% The bibliography is embedded so that this file is all Overleaf needs besides the figures.
-\begin{filecontents}[overwrite]{references.bib}
-% Bibliography of the JCIM manuscript and its Supporting Information.
-% Sources: docs/overleaf_v2/background_refs.bib (thesis, checked there) and
-% reports/"MLIP errors multireference literature.md" (literature pass of 2026-12-07).
-% Author names of the 2025/2026 preprints were read from the first page of the PDFs on 2026-12-14
-% (MACE-OMol preprint and the journal data of Kendall and Zador: confirmed by the author on the arXiv and journal pages).
-
-@misc{omol25,
-  author        = {Levine, Daniel S. and Shuaibi, Muhammed and Spotte-Smith, Evan Walter Clark and Taylor, Michael G. and Hasyim, Muhammad R. and Michel, Kyle and Batatia, Ilyes and Cs{\'a}nyi, G{\'a}bor and Dzamba, Misko and Eastman, Peter and Frey, Nathan C. and Fu, Xiang and Gharakhanyan, Vahe and Krishnapriyan, Aditi S. and Rackers, Joshua A. and Raja, Sanjeev and Rizvi, Ammar and Rosen, Andrew S. and Ulissi, Zachary and Vargas, Santiago and Zitnick, C. Lawrence and Blau, Samuel M. and Wood, Brandon M.},
-  title         = {The {Open Molecules 2025} ({OMol25}) Dataset, Evaluations, and Models},
-  year          = {2025},
-  eprint        = {2505.08762},
-  eprinttype    = {arXiv},
-  archivePrefix = {arXiv},
-  primaryClass  = {physics.chem-ph},
-  doi           = {10.48550/arXiv.2505.08762}
-}
-
-@misc{fu2025esen,
-  author        = {Fu, Xiang and Wood, Brandon M. and Barroso-Luque, Luis and Levine, Daniel S. and Gao, Meng and Dzamba, Misko and Zitnick, C. Lawrence},
-  title         = {Learning Smooth and Expressive Interatomic Potentials for Physical Property Prediction},
-  year          = {2025},
-  eprint        = {2502.12147},
-  eprinttype    = {arXiv},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.LG},
-  doi           = {10.48550/arXiv.2502.12147}
-}
-
-@misc{wood2025uma,
-  author        = {Wood, Brandon M. and Dzamba, Misko and Fu, Xiang and Gao, Meng and Shuaibi, Muhammed and Barroso-Luque, Luis and Abdelmaqsoud, Kareem and Gharakhanyan, Vahe and Kitchin, John R. and Levine, Daniel S. and Michel, Kyle and Sriram, Anuroop and Cohen, Taco and Das, Abhishek and Rizvi, Ammar and Sahoo, Sushree Jagriti and Ulissi, Zachary W. and Zitnick, C. Lawrence},
-  title         = {{UMA}: A Family of Universal Models for Atoms},
-  year          = {2025},
-  eprint        = {2506.23971},
-  eprinttype    = {arXiv},
-  archivePrefix = {arXiv},
-  primaryClass  = {physics.chem-ph},
-  doi           = {10.48550/arXiv.2506.23971}
-}
-
-% MACE-OMol-0 has no paper of its own. This preprint describes the model ("mace-omol").
-@misc{batatia2025maceomol,
-  author        = {Batatia, Ilyes and Lin, Chen and Hart, Joseph and Kasoar, Elliott and Elena, Alin M. and Norwood, Sam Walton and Wolf, Thomas and Cs{\'a}nyi, G{\'a}bor},
-  title         = {Cross Learning between Electronic Structure Theories for Unifying Molecular, Surface, and Inorganic Crystal Foundation Force Fields},
-  year          = {2025},
-  eprint        = {2510.25380},
-  eprinttype    = {arXiv},
-  archivePrefix = {arXiv},
-  doi           = {10.48550/arXiv.2510.25380}
-}
-
-@inproceedings{batatia2022mace,
-  author    = {Batatia, Ilyes and Kov{\'a}cs, D{\'a}vid P{\'e}ter and Simm, Gregor N. C. and Ortner, Christoph and Cs{\'a}nyi, G{\'a}bor},
-  title     = {{MACE}: Higher Order Equivariant Message Passing Neural Networks for Fast and Accurate Force Fields},
-  booktitle = {Advances in Neural Information Processing Systems},
-  volume    = {35},
-  pages     = {11423--11436},
-  year      = {2022}
-}
-
-@misc{marks2026fsm,
-  author        = {Marks, Jonah and Vandezande, Jonathon and Gomes, Joseph},
-  title         = {Reliable and Efficient Automated Transition-State Searches with Machine-Learned Interatomic Potentials},
-  year          = {2026},
-  eprint        = {2604.00405},
-  eprinttype    = {arXiv},
-  archivePrefix = {arXiv},
-  doi           = {10.48550/arXiv.2604.00405}
-}
-
-@article{marks2025fsm,
-  author  = {Marks, Jonah and Gomes, Joseph},
-  title   = {Incorporation of Internal Coordinates Interpolation into the Freezing String Method},
-  journal = {J. Chem. Theory Comput.},
-  volume  = {21},
-  pages   = {12110--12120},
-  year    = {2025},
-  doi     = {10.1021/acs.jctc.5c01492}
-}
-
-@article{kendall2026uma,
-  author  = {Kendall, Daniel T. and Z{\'a}dor, Judit},
-  title   = {Benchmarking the {UMA} Foundation Interatomic Potential for Gas-Phase Chemical Kinetics},
-  journal = {J. Phys. Chem. A},
-  volume  = {130},
-  pages   = {4450--4468},
-  year    = {2026}
-}
-
-@misc{wu2026parc,
-  author        = {Wu, Xinyi and Liu, Xiao and Head-Gordon, Martin and Cheng, Lixue and Song, Zhilong},
-  title         = {Fast Reaction Energetics and Pathway Ranking at Coupled-Cluster Accuracy},
-  year          = {2026},
-  eprint        = {2612.05372},
-  eprinttype    = {arXiv},
-  archivePrefix = {arXiv},
-  doi           = {10.48550/arXiv.2612.05372}
-}
-
-@article{liu2025rdb7,
-  author  = {Liu, Xiao and Spiekermann, Kevin A. and Menon, Angiras and Green, William H. and Head-Gordon, Martin},
-  title   = {Revisiting a Large and Diverse Data Set for Barrier Heights and Reaction Energies: Best Practices in Density Functional Theory Calculations for Chemical Kinetics},
-  journal = {Phys. Chem. Chem. Phys.},
-  volume  = {27},
-  pages   = {13326--13339},
-  year    = {2025},
-  doi     = {10.1039/d5cp01181g}
-}
-
-@misc{jiang2026openrxn,
-  author        = {Jiang, Wanrun and Zeng, Jinzhe and Yang, Manyi and Zhu, Tong and Wang, Han},
-  title         = {A System-Independent Metadynamics Strategy for Reactive Training Data: Application to Gas-Phase Organic Reactions},
-  year          = {2026},
-  eprint        = {2609.29105},
-  eprinttype    = {arXiv},
-  archivePrefix = {arXiv},
-  doi           = {10.48550/arXiv.2609.29105}
-}
-
-@misc{pegolo2026density,
-  author        = {Pegolo, Paolo and Abbott, Joseph W. and Ceriotti, Michele},
-  title         = {A General-Purpose Electron Density Model for Molecular Chemistry},
-  year          = {2026},
-  eprint        = {2611.34732},
-  eprinttype    = {arXiv},
-  archivePrefix = {arXiv},
-  doi           = {10.48550/arXiv.2611.34732}
-}
-
-@article{schreiner2022transition1x,
-  author  = {Schreiner, Mathias and Bhowmik, Arghya and Vegge, Tejs and Busk, Jonas and Winther, Ole},
-  title   = {{Transition1x} -- a Dataset for Building Generalizable Reactive Machine Learning Potentials},
-  journal = {Sci. Data},
-  volume  = {9},
-  pages   = {779},
-  year    = {2022},
-  doi     = {10.1038/s41597-022-01870-w}
-}
-
-@article{grimme2015fod,
-  author  = {Grimme, Stefan and Hansen, Andreas},
-  title   = {A Practicable Real-Space Measure and Visualization of Static Electron-Correlation Effects},
-  journal = {Angew. Chem., Int. Ed.},
-  volume  = {54},
-  pages   = {12308--12313},
-  year    = {2015},
-  doi     = {10.1002/anie.201501887}
-}
-
-@article{bauer2017fod,
-  author  = {Bauer, Christoph Alexander and Hansen, Andreas and Grimme, Stefan},
-  title   = {The Fractional Occupation Number Weighted Density as a Versatile Analysis Tool for Molecules with a Complicated Electronic Structure},
-  journal = {Chem. - Eur. J.},
-  volume  = {23},
-  pages   = {6150--6164},
-  year    = {2017},
-  doi     = {10.1002/chem.201604682}
-}
-
-@article{mardirossian2016wb97mv,
-  author  = {Mardirossian, Narbe and Head-Gordon, Martin},
-  title   = {{$\omega$B97M-V}: A Combinatorially Optimized, Range-Separated Hybrid, Meta-{GGA} Density Functional with {VV10} Nonlocal Correlation},
-  journal = {J. Chem. Phys.},
-  volume  = {144},
-  pages   = {214110},
-  year    = {2016},
-  doi     = {10.1063/1.4952647}
-}
-
-@article{weigend2005def2,
-  author  = {Weigend, Florian and Ahlrichs, Reinhart},
-  title   = {Balanced Basis Sets of Split Valence, Triple Zeta Valence and Quadruple Zeta Valence Quality for {H} to {Rn}: Design and Assessment of Accuracy},
-  journal = {Phys. Chem. Chem. Phys.},
-  volume  = {7},
-  pages   = {3297--3305},
-  year    = {2005},
-  doi     = {10.1039/b508541a}
-}
-
-@article{rappoport2010def2,
-  author  = {Rappoport, Dmitrij and Furche, Filipp},
-  title   = {Property-Optimized {Gaussian} Basis Sets for Molecular Response Calculations},
-  journal = {J. Chem. Phys.},
-  volume  = {133},
-  pages   = {134105},
-  year    = {2010},
-  doi     = {10.1063/1.3484283}
-}
-
-@article{orca6,
-  author  = {Neese, Frank},
-  title   = {Software Update: The {ORCA} Program System -- Version 6.0},
-  journal = {Wiley Interdiscip. Rev.: Comput. Mol. Sci.},
-  volume  = {15},
-  pages   = {e70019},
-  year    = {2025},
-  doi     = {10.1002/wcms.70019}
-}
-
-@article{seeger1977,
-  author  = {Seeger, Rolf and Pople, John A.},
-  title   = {Self-Consistent Molecular Orbital Methods. {XVIII}. Constraints and Stability in {Hartree}--{Fock} Theory},
-  journal = {J. Chem. Phys.},
-  volume  = {66},
-  pages   = {3045--3050},
-  year    = {1977},
-  doi     = {10.1063/1.434318}
-}
-
-@article{bauernschmitt1996,
-  author  = {Bauernschmitt, R{\"u}diger and Ahlrichs, Reinhart},
-  title   = {Stability Analysis for Solutions of the Closed Shell {Kohn}--{Sham} Equation},
-  journal = {J. Chem. Phys.},
-  volume  = {104},
-  pages   = {9047--9052},
-  year    = {1996},
-  doi     = {10.1063/1.471637}
-}
-
-@article{pyscf,
-  author  = {Sun, Qiming and Zhang, Xing and Banerjee, Samragni and others},
-  title   = {Recent Developments in the {PySCF} Program Package},
-  journal = {J. Chem. Phys.},
-  volume  = {153},
-  pages   = {024109},
-  year    = {2020},
-  doi     = {10.1063/5.0006074}
-}
-
-@article{behn2011fsm,
-  author  = {Behn, Andrew and Zimmerman, Paul M. and Bell, Alexis T. and Head-Gordon, Martin},
-  title   = {Efficient Exploration of Reaction Paths via a Freezing String Method},
-  journal = {J. Chem. Phys.},
-  volume  = {135},
-  pages   = {224108},
-  year    = {2011},
-  doi     = {10.1063/1.3664901}
-}
-
-@article{hermes2022sella,
-  author  = {Hermes, Eric D. and Sargsyan, Khachik and Najm, Habib N. and Z{\'a}dor, Judit},
-  title   = {Sella, an Open-Source Automation-Friendly Molecular Saddle Point Optimizer},
-  journal = {J. Chem. Theory Comput.},
-  volume  = {18},
-  pages   = {6974--6988},
-  year    = {2022},
-  doi     = {10.1021/acs.jctc.2c00395}
-}
-
-@article{larsen2017ase,
-  author  = {Larsen, Ask Hjorth and Mortensen, Jens J{\o}rgen and Blomqvist, Jakob and others},
-  title   = {The Atomic Simulation Environment -- a {Python} Library for Working with Atoms},
-  journal = {J. Phys.: Condens. Matter},
-  volume  = {29},
-  pages   = {273002},
-  year    = {2017},
-  doi     = {10.1088/1361-648X/aa680e}
-}
-\end{filecontents}
-
 \documentclass[letterpaper,12pt]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -578,5 +317,268 @@ This is a short downhill relaxation in both directions, not a full intrinsic rea
 \FloatBarrier
 
 \printbibliography
+
+
+% The bibliography is embedded here, after the text, so that this file is all Overleaf needs besides the
+% figures. LaTeX writes references.bib from this block on every run.
+\begin{filecontents}[overwrite]{references.bib}
+% Bibliography of the JCIM manuscript and its Supporting Information.
+% Sources: docs/overleaf_v2/background_refs.bib (thesis, checked there) and
+% reports/"MLIP errors multireference literature.md" (literature pass of 2026-12-07).
+% Author names of the 2025/2026 preprints were read from the first page of the PDFs on 2026-12-14
+% (MACE-OMol preprint and the journal data of Kendall and Zador: confirmed by the author on the arXiv and journal pages).
+
+@misc{omol25,
+  author        = {Levine, Daniel S. and Shuaibi, Muhammed and Spotte-Smith, Evan Walter Clark and Taylor, Michael G. and Hasyim, Muhammad R. and Michel, Kyle and Batatia, Ilyes and Cs{\'a}nyi, G{\'a}bor and Dzamba, Misko and Eastman, Peter and Frey, Nathan C. and Fu, Xiang and Gharakhanyan, Vahe and Krishnapriyan, Aditi S. and Rackers, Joshua A. and Raja, Sanjeev and Rizvi, Ammar and Rosen, Andrew S. and Ulissi, Zachary and Vargas, Santiago and Zitnick, C. Lawrence and Blau, Samuel M. and Wood, Brandon M.},
+  title         = {The {Open Molecules 2025} ({OMol25}) Dataset, Evaluations, and Models},
+  year          = {2025},
+  eprint        = {2505.08762},
+  eprinttype    = {arXiv},
+  archivePrefix = {arXiv},
+  primaryClass  = {physics.chem-ph},
+  doi           = {10.48550/arXiv.2505.08762}
+}
+
+@misc{fu2025esen,
+  author        = {Fu, Xiang and Wood, Brandon M. and Barroso-Luque, Luis and Levine, Daniel S. and Gao, Meng and Dzamba, Misko and Zitnick, C. Lawrence},
+  title         = {Learning Smooth and Expressive Interatomic Potentials for Physical Property Prediction},
+  year          = {2025},
+  eprint        = {2502.12147},
+  eprinttype    = {arXiv},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  doi           = {10.48550/arXiv.2502.12147}
+}
+
+@misc{wood2025uma,
+  author        = {Wood, Brandon M. and Dzamba, Misko and Fu, Xiang and Gao, Meng and Shuaibi, Muhammed and Barroso-Luque, Luis and Abdelmaqsoud, Kareem and Gharakhanyan, Vahe and Kitchin, John R. and Levine, Daniel S. and Michel, Kyle and Sriram, Anuroop and Cohen, Taco and Das, Abhishek and Rizvi, Ammar and Sahoo, Sushree Jagriti and Ulissi, Zachary W. and Zitnick, C. Lawrence},
+  title         = {{UMA}: A Family of Universal Models for Atoms},
+  year          = {2025},
+  eprint        = {2506.23971},
+  eprinttype    = {arXiv},
+  archivePrefix = {arXiv},
+  primaryClass  = {physics.chem-ph},
+  doi           = {10.48550/arXiv.2506.23971}
+}
+
+% MACE-OMol-0 has no paper of its own. This preprint describes the model ("mace-omol").
+@misc{batatia2025maceomol,
+  author        = {Batatia, Ilyes and Lin, Chen and Hart, Joseph and Kasoar, Elliott and Elena, Alin M. and Norwood, Sam Walton and Wolf, Thomas and Cs{\'a}nyi, G{\'a}bor},
+  title         = {Cross Learning between Electronic Structure Theories for Unifying Molecular, Surface, and Inorganic Crystal Foundation Force Fields},
+  year          = {2025},
+  eprint        = {2510.25380},
+  eprinttype    = {arXiv},
+  archivePrefix = {arXiv},
+  doi           = {10.48550/arXiv.2510.25380}
+}
+
+@inproceedings{batatia2022mace,
+  author    = {Batatia, Ilyes and Kov{\'a}cs, D{\'a}vid P{\'e}ter and Simm, Gregor N. C. and Ortner, Christoph and Cs{\'a}nyi, G{\'a}bor},
+  title     = {{MACE}: Higher Order Equivariant Message Passing Neural Networks for Fast and Accurate Force Fields},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {35},
+  pages     = {11423--11436},
+  year      = {2022}
+}
+
+@misc{marks2026fsm,
+  author        = {Marks, Jonah and Vandezande, Jonathon and Gomes, Joseph},
+  title         = {Reliable and Efficient Automated Transition-State Searches with Machine-Learned Interatomic Potentials},
+  year          = {2026},
+  eprint        = {2604.00405},
+  eprinttype    = {arXiv},
+  archivePrefix = {arXiv},
+  doi           = {10.48550/arXiv.2604.00405}
+}
+
+@article{marks2025fsm,
+  author  = {Marks, Jonah and Gomes, Joseph},
+  title   = {Incorporation of Internal Coordinates Interpolation into the Freezing String Method},
+  journal = {J. Chem. Theory Comput.},
+  volume  = {21},
+  pages   = {12110--12120},
+  year    = {2025},
+  doi     = {10.1021/acs.jctc.5c01492}
+}
+
+@article{kendall2026uma,
+  author  = {Kendall, Daniel T. and Z{\'a}dor, Judit},
+  title   = {Benchmarking the {UMA} Foundation Interatomic Potential for Gas-Phase Chemical Kinetics},
+  journal = {J. Phys. Chem. A},
+  volume  = {130},
+  pages   = {4450--4468},
+  year    = {2026}
+}
+
+@misc{wu2026parc,
+  author        = {Wu, Xinyi and Liu, Xiao and Head-Gordon, Martin and Cheng, Lixue and Song, Zhilong},
+  title         = {Fast Reaction Energetics and Pathway Ranking at Coupled-Cluster Accuracy},
+  year          = {2026},
+  eprint        = {2612.05372},
+  eprinttype    = {arXiv},
+  archivePrefix = {arXiv},
+  doi           = {10.48550/arXiv.2612.05372}
+}
+
+@article{liu2025rdb7,
+  author  = {Liu, Xiao and Spiekermann, Kevin A. and Menon, Angiras and Green, William H. and Head-Gordon, Martin},
+  title   = {Revisiting a Large and Diverse Data Set for Barrier Heights and Reaction Energies: Best Practices in Density Functional Theory Calculations for Chemical Kinetics},
+  journal = {Phys. Chem. Chem. Phys.},
+  volume  = {27},
+  pages   = {13326--13339},
+  year    = {2025},
+  doi     = {10.1039/d5cp01181g}
+}
+
+@misc{jiang2026openrxn,
+  author        = {Jiang, Wanrun and Zeng, Jinzhe and Yang, Manyi and Zhu, Tong and Wang, Han},
+  title         = {A System-Independent Metadynamics Strategy for Reactive Training Data: Application to Gas-Phase Organic Reactions},
+  year          = {2026},
+  eprint        = {2609.29105},
+  eprinttype    = {arXiv},
+  archivePrefix = {arXiv},
+  doi           = {10.48550/arXiv.2609.29105}
+}
+
+@misc{pegolo2026density,
+  author        = {Pegolo, Paolo and Abbott, Joseph W. and Ceriotti, Michele},
+  title         = {A General-Purpose Electron Density Model for Molecular Chemistry},
+  year          = {2026},
+  eprint        = {2611.34732},
+  eprinttype    = {arXiv},
+  archivePrefix = {arXiv},
+  doi           = {10.48550/arXiv.2611.34732}
+}
+
+@article{schreiner2022transition1x,
+  author  = {Schreiner, Mathias and Bhowmik, Arghya and Vegge, Tejs and Busk, Jonas and Winther, Ole},
+  title   = {{Transition1x} -- a Dataset for Building Generalizable Reactive Machine Learning Potentials},
+  journal = {Sci. Data},
+  volume  = {9},
+  pages   = {779},
+  year    = {2022},
+  doi     = {10.1038/s41597-022-01870-w}
+}
+
+@article{grimme2015fod,
+  author  = {Grimme, Stefan and Hansen, Andreas},
+  title   = {A Practicable Real-Space Measure and Visualization of Static Electron-Correlation Effects},
+  journal = {Angew. Chem., Int. Ed.},
+  volume  = {54},
+  pages   = {12308--12313},
+  year    = {2015},
+  doi     = {10.1002/anie.201501887}
+}
+
+@article{bauer2017fod,
+  author  = {Bauer, Christoph Alexander and Hansen, Andreas and Grimme, Stefan},
+  title   = {The Fractional Occupation Number Weighted Density as a Versatile Analysis Tool for Molecules with a Complicated Electronic Structure},
+  journal = {Chem. - Eur. J.},
+  volume  = {23},
+  pages   = {6150--6164},
+  year    = {2017},
+  doi     = {10.1002/chem.201604682}
+}
+
+@article{mardirossian2016wb97mv,
+  author  = {Mardirossian, Narbe and Head-Gordon, Martin},
+  title   = {{$\omega$B97M-V}: A Combinatorially Optimized, Range-Separated Hybrid, Meta-{GGA} Density Functional with {VV10} Nonlocal Correlation},
+  journal = {J. Chem. Phys.},
+  volume  = {144},
+  pages   = {214110},
+  year    = {2016},
+  doi     = {10.1063/1.4952647}
+}
+
+@article{weigend2005def2,
+  author  = {Weigend, Florian and Ahlrichs, Reinhart},
+  title   = {Balanced Basis Sets of Split Valence, Triple Zeta Valence and Quadruple Zeta Valence Quality for {H} to {Rn}: Design and Assessment of Accuracy},
+  journal = {Phys. Chem. Chem. Phys.},
+  volume  = {7},
+  pages   = {3297--3305},
+  year    = {2005},
+  doi     = {10.1039/b508541a}
+}
+
+@article{rappoport2010def2,
+  author  = {Rappoport, Dmitrij and Furche, Filipp},
+  title   = {Property-Optimized {Gaussian} Basis Sets for Molecular Response Calculations},
+  journal = {J. Chem. Phys.},
+  volume  = {133},
+  pages   = {134105},
+  year    = {2010},
+  doi     = {10.1063/1.3484283}
+}
+
+@article{orca6,
+  author  = {Neese, Frank},
+  title   = {Software Update: The {ORCA} Program System -- Version 6.0},
+  journal = {Wiley Interdiscip. Rev.: Comput. Mol. Sci.},
+  volume  = {15},
+  pages   = {e70019},
+  year    = {2025},
+  doi     = {10.1002/wcms.70019}
+}
+
+@article{seeger1977,
+  author  = {Seeger, Rolf and Pople, John A.},
+  title   = {Self-Consistent Molecular Orbital Methods. {XVIII}. Constraints and Stability in {Hartree}--{Fock} Theory},
+  journal = {J. Chem. Phys.},
+  volume  = {66},
+  pages   = {3045--3050},
+  year    = {1977},
+  doi     = {10.1063/1.434318}
+}
+
+@article{bauernschmitt1996,
+  author  = {Bauernschmitt, R{\"u}diger and Ahlrichs, Reinhart},
+  title   = {Stability Analysis for Solutions of the Closed Shell {Kohn}--{Sham} Equation},
+  journal = {J. Chem. Phys.},
+  volume  = {104},
+  pages   = {9047--9052},
+  year    = {1996},
+  doi     = {10.1063/1.471637}
+}
+
+@article{pyscf,
+  author  = {Sun, Qiming and Zhang, Xing and Banerjee, Samragni and others},
+  title   = {Recent Developments in the {PySCF} Program Package},
+  journal = {J. Chem. Phys.},
+  volume  = {153},
+  pages   = {024109},
+  year    = {2020},
+  doi     = {10.1063/5.0006074}
+}
+
+@article{behn2011fsm,
+  author  = {Behn, Andrew and Zimmerman, Paul M. and Bell, Alexis T. and Head-Gordon, Martin},
+  title   = {Efficient Exploration of Reaction Paths via a Freezing String Method},
+  journal = {J. Chem. Phys.},
+  volume  = {135},
+  pages   = {224108},
+  year    = {2011},
+  doi     = {10.1063/1.3664901}
+}
+
+@article{hermes2022sella,
+  author  = {Hermes, Eric D. and Sargsyan, Khachik and Najm, Habib N. and Z{\'a}dor, Judit},
+  title   = {Sella, an Open-Source Automation-Friendly Molecular Saddle Point Optimizer},
+  journal = {J. Chem. Theory Comput.},
+  volume  = {18},
+  pages   = {6974--6988},
+  year    = {2022},
+  doi     = {10.1021/acs.jctc.2c00395}
+}
+
+@article{larsen2017ase,
+  author  = {Larsen, Ask Hjorth and Mortensen, Jens J{\o}rgen and Blomqvist, Jakob and others},
+  title   = {The Atomic Simulation Environment -- a {Python} Library for Working with Atoms},
+  journal = {J. Phys.: Condens. Matter},
+  volume  = {29},
+  pages   = {273002},
+  year    = {2017},
+  doi     = {10.1088/1361-648X/aa680e}
+}
+\end{filecontents}
 
 \end{document}
