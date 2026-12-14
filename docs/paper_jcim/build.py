@@ -4,8 +4,8 @@
     python docs/paper_jcim/build.py --local D  also writes test copies into directory D that compile with the old
                                                TeX Live of the cluster (natbib + BibTeX instead of biblatex)
 
-The two output files are complete documents for Overleaf (pdfLaTeX, bibliography with Biber). They need
-references.bib and the figures Reactions.png, v6_t1x_forces.pdf, v6_forces.pdf, v6_barriers.pdf in the same folder.
+The two output files are complete documents for Overleaf (pdfLaTeX, bibliography with Biber). The bibliography (references.bib) is embedded in each. They need
+the figures Reactions.png, v6_t1x_forces.pdf, v6_forces.pdf, v6_barriers.pdf in the same folder.
 The section files (abstract, introduction, methods, results, discussion, conclusion, si) stay the source of the text;
 do not edit the two output files by hand.
 """
@@ -134,11 +134,16 @@ def check(text, name):
         sys.exit('%s: undefined %s' % (name, sorted(set(bad))))
 
 
+BIBFILE = ('% The bibliography is embedded so that this file is all Overleaf needs besides the figures.\n'
+           '\\begin{filecontents}[overwrite]{references.bib}\n' + open(os.path.join(HERE, 'references.bib')).read()
+           + '\\end{filecontents}\n\n')
+
 for name, fn in (('manuscript.tex', manuscript), ('supporting_information.tex', si)):
     text = fn(False)
     check(text, name)
+    text = BIBFILE + text
     open(os.path.join(HERE, name), 'w', newline='').write(text)
     if '--local' in sys.argv:
         out = sys.argv[sys.argv.index('--local') + 1]
-        open(os.path.join(out, name), 'w', newline='').write(fn(True))
+        open(os.path.join(out, name), 'w', newline='').write(BIBFILE + fn(True))
 print('written manuscript.tex, supporting_information.tex')
