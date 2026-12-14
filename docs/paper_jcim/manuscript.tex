@@ -1,0 +1,303 @@
+\documentclass[letterpaper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{margin = 1in}
+\usepackage{setspace}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[font = small, labelfont = bf, labelsep = period]{caption}
+\usepackage[section]{placeins}  % floats stay in their section; \FloatBarrier keeps them in their subsection
+\usepackage{float}
+\usepackage[style = chem-acs, articletitle = true, doi = true]{biblatex}
+\addbibresource{references.bib}
+\let\cite\supercite             % superscript numbers, as in the journal
+\usepackage[hidelinks]{hyperref}
+\usepackage{authblk}
+\setcounter{secnumdepth}{2}     % numbered sections, so that section references print a number
+\setlength{\parskip}{0pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+
+\author[1]{Benedikt Pabinger}
+\author[1]{Arghya Bhowmik*}
+\affil[1]{Department of Energy Conversion and Storage, Technical University of Denmark, 2800 Kgs.\ Lyngby, Denmark}
+\title{Errors of Machine-Learned Interatomic Potentials Trained on OMol25 Grow with Multireference Character at Transition States}
+\date{*Email: TODO corresponding author}
+
+\begin{document}
+\maketitle
+\onehalfspacing  % \doublespacing if the journal asks for it
+
+\begin{abstract}
+How well do machine-learned interatomic potentials reproduce their DFT reference at transition states with multireference character? We test this for four models trained on OMol25 (eSEN, UMA-S, UMA-M and MACE-OMol) at transition states of Transition1x reactions, with the fractional occupation number weighted density ($N_\mathrm{FOD}$) as the measure of multireference character. The errors of all four models grow with multireference character. At the transition states the models were trained on, the median force error about doubles between low multireference character and $N_\mathrm{FOD} \geq 1$. At the transition states the models locate themselves, it rises 3.1 to 4.4 times, and the median barrier error 3.0 to 7.5 times. A possible cause is the training data. We check the OMol25 labels of these transition states with a stability analysis and find that 12\,\% of those at $N_\mathrm{FOD} \geq 1$ are not on the lowest SCF solution. Similar structures can therefore have labels on different solutions. This does not explain the growth of the errors, as a model trained on a dataset in which every label is on the closed-shell solution shows it by a similar factor. Better training data alone may therefore not solve this. We recommend reporting the errors of such models sorted by multireference character, and not only as an average.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:introduction}
+
+Machine-learned interatomic potentials trained on large DFT datasets now reproduce DFT energies and forces closely at a small fraction of the cost. For molecules, the largest such dataset is OMol25, with more than 100 million calculations at the $\omega$B97M-V/def2-TZVPD level.\cite{omol25} Models trained on it, such as eSEN,\cite{fu2025esen} UMA\cite{wood2025uma} and MACE-OMol,\cite{batatia2025maceomol} are fast enough to replace DFT where it is the bottleneck: in transition-state searches and in the exploration of reaction networks.\cite{marks2026fsm,kendall2026uma}
+
+Transition states are a demanding test for these models. At a transition state, bonds are partly broken, and at some transition states single-reference methods such as DFT do not describe them well. These transition states are said to have multireference character. They are described most accurately by multireference methods, but these are too costly for large datasets. Such datasets therefore use unrestricted DFT, in which electrons of opposite spin may occupy different orbitals. Such a calculation can reach a broken-symmetry solution that is lower in energy than the closed-shell one. Whether it does depends on its initial guess, and it may stay on the closed-shell solution instead. A model trained on such data therefore has two sources of error at these transition states. DFT may differ from the exact result, and the model may differ from DFT. This work is about the second.
+
+Published tests of these models say little about these transition states, or about structures with multireference character in general. The OMol25 and UMA papers report one average error for each of their test sets, and none of these sets consists of transition states.\cite{omol25,wood2025uma} Two studies point to larger errors there. Kendall and Z\'ador compare UMA-S with $\omega$B97M-V/def2-TZVPD for twelve reaction systems and note that the agreement is best for closed-shell singlets.\cite{kendall2026uma} Wu et al.\ compare UMA-S with coupled-cluster references and find the largest barrier errors at the transition states where single-reference methods are least reliable.\cite{wu2026parc} They attribute this to $\omega$B97M-V, the functional of the model's training data, which is known to be less accurate there.\cite{liu2025rdb7} An error against coupled cluster contains the error of the functional and the error of the model together. The error of the model alone, which is how far it is from its DFT reference, has not been measured at transition states with multireference character.
+
+Here, we measure this for four models trained on OMol25: eSEN, UMA-S, UMA-M and MACE-OMol. We use Transition1x, a dataset of about 10,000 organic reactions whose structures are part of the OMol25 training data.\cite{schreiner2022transition1x} We measure the multireference character of every transition state with $N_\mathrm{FOD}$, a diagnostic from one inexpensive DFT calculation,\cite{grimme2015fod} and determine whether its DFT solution is closed-shell or broken-symmetry. We then compare the forces and barriers of the models with their DFT reference, $\omega$B97M-V/def2-TZVPD. We sort the errors by $N_\mathrm{FOD}$ to see how they depend on multireference character, and compare closed-shell with broken-symmetry transition states at the same $N_\mathrm{FOD}$. We do this at the Transition1x transition states and at transition states the models locate themselves in a search.
+
+The errors of all four models against their DFT reference grow steadily with $N_\mathrm{FOD}$. At $N_\mathrm{FOD} \geq 1$, the median force error is about twice that at low multireference character at the Transition1x transition states, and three to four times at the transition states the models locate themselves. At the transition states the models locate themselves, a broken-symmetry solution adds to the force error at the same $N_\mathrm{FOD}$. One possible explanation is that some training labels are not on the lowest SCF solution. OMol25 does not run a stability analysis, and 12\,\% of its labels for the Transition1x transition states with $N_\mathrm{FOD} \geq 1$ are not on the lowest SCF solution. These labels do not explain the growth of the errors alone, however. A control model trained on labels that are all on the closed-shell solution shows a similar growth.
+
+\section{Computational Methods}
+\label{sec:methods}
+\FloatBarrier
+\subsection{Computational Details}
+\label{sec:dft}
+\paragraph{DFT reference.}
+Reference energies and forces are computed at the OMol25 level of theory, $\omega$B97M-V/def2-TZVPD,\cite{mardirossian2016wb97mv,weigend2005def2,rappoport2010def2} with ORCA 6.0.1\cite{orca6} (RI-J, COSX, DEFGRID3, tight SCF convergence, as in OMol25\cite{omol25}). Each structure is computed in the unrestricted Kohn--Sham (UKS) formalism from an unperturbed initial guess, which for a singlet converges to the closed-shell solution. A wavefunction stability analysis\cite{seeger1977,bauernschmitt1996} then tests this solution. If it is unstable, the SCF is reoptimized on the lower-energy, broken-symmetry solution. Energy and forces are taken from the final solution.
+
+In contrast, OMol25 did not run a stability analysis when computing its labels. It broke the spin symmetry of the initial guess by rotating the $\beta$ HOMO and LUMO by 20$^\circ$.\cite{omol25} This allows the SCF to reach a broken-symmetry solution but does not guarantee it. If the SCF returns to the closed-shell solution, this does not show that no lower-energy solution exists. Our protocol does not leave this open, because the stability analysis tests every converged solution and the SCF continues to a lower solution where one is found. Where both protocols reach the same solution, our energies and forces agree with the OMol25 labels to within 0.1\,meV in energy and 0.013\,eV/\AA{} in the largest force component (SI, Section~S1). For a small share of structures, our protocol finds an SCF solution lower in energy than the OMol25 label, and for none a higher one (Section~\ref{sec:labelcheck}).
+
+\paragraph{Spin class.}
+We assign the spin class from the final UKS solution. A structure is \emph{broken-symmetry} if this solution has $\langle S^2\rangle > 0.05$, and \emph{closed-shell} otherwise.
+
+\paragraph{Multireference character.}
+As a measure of multireference character, we use the fractional occupation number weighted electron density, $N_\mathrm{FOD}$.\cite{grimme2015fod} It counts the electrons in fractionally occupied orbitals of a finite-temperature DFT calculation. Values near zero mean that a single determinant describes the structure well, and larger values indicate stronger static correlation. We compute $N_\mathrm{FOD}$ with PBE/def2-SVP at $T_\mathrm{el} = 5000$\,K in PySCF 2.12.1.\cite{pyscf}
+
+\paragraph{Models.}
+We test four machine-learned interatomic potentials trained on OMol25: eSEN-sm-conserving,\cite{fu2025esen} UMA-S 1.2 and UMA-M 1.1,\cite{wood2025uma} and MACE-OMol-0 (extra large).\cite{batatia2025maceomol} All four are trained to reproduce $\omega$B97M-V/def2-TZVPD energies and forces. Marks et al.\ benchmarked the same four models, with UMA-S 1.1 in place of UMA-S 1.2.\cite{marks2026fsm} Kendall and Z\'ador\cite{kendall2026uma} and Wu et al.\cite{wu2026parc} tested earlier versions of UMA-S. eSEN and MACE-OMol are trained on OMol25 alone. The two UMA models are also trained on datasets of materials, surfaces and molecular crystals, and UMA-M is the larger of the two. eSEN and the UMA models run in single precision, the fairchem default, and MACE-OMol in double precision.
+
+Every structure is given to the models as a neutral singlet (charge 0, spin multiplicity 1). The models have no input that distinguishes a closed-shell from a broken-symmetry solution. What they predict for a broken-symmetry reaction follows from the labels they were trained on.
+
+\paragraph{Control model.}
+Some OMol25 labels of the Transition1x transition states are not on the lowest SCF solution (Section~\ref{sec:labelcheck}), so this part of the training data is not fully consistent. To test whether this causes the errors we report, we use one further model whose labels are all on the same kind of solution. This is a MACE model\cite{batatia2022mace} that we trained from scratch on the Transition1x training split, with the restricted $\omega$B97X/6-31G(d) labels of that dataset (MACE-T1x, settings in SI, Section~S6). It is not one of the four models tested and appears only in Section~\ref{sec:control}.
+
+\FloatBarrier
+\subsection{Reactions}
+\label{sec:reactions}
+
+We draw reactions from Transition1x,\cite{schreiner2022transition1x} a dataset of 10,073 gas-phase reactions of molecules containing C, H, N and O. Transition1x was generated with nudged elastic band calculations at the $\omega$B97X/6-31G(d) level, finished with a climbing image, and stores the structures of all band iterations, about 9.6 million in total. For each reaction, it also provides the reactant, the product and the converged transition state (the climbing image), which we call the Transition1x transition state. OMol25\cite{omol25} recomputed the Transition1x structures at $\omega$B97M-V/def2-TZVPD. They are one part of its training data, which contains more than 100 million structures, among them other reaction datasets, radicals and metal complexes. The four models were therefore not trained on Transition1x alone. We use it as a test bed.
+
+Most Transition1x transition states have low multireference character (Figure~\ref{fgr:landscape}). Only 16\,\% have $N_\mathrm{FOD} \geq 0.5$ and 2\,\% have $N_\mathrm{FOD} \geq 1$, and broken symmetry becomes common only at high $N_\mathrm{FOD}$. A random sample would therefore contain few of the reactions we are interested in.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=0.8\textwidth]{Reactions.png}
+  \caption{Multireference character of 10,009 Transition1x transition states, split by spin class (top), and the share of broken-symmetry transition states against $N_\mathrm{FOD}$ (bottom). Spin class here is from the OMol25 label, $\langle S^2\rangle > 0.05$, which is available for all transition states. It agrees with the spin class from our own calculation at 9,968 of the 9,993 transition states where that calculation finished (Section~\ref{sec:labelcheck}).}
+  \label{fgr:landscape}
+\end{figure}
+
+We therefore draw 510 reactions so that the set covers low and high multireference character, and closed-shell and broken-symmetry reactions. We classify each reaction by two properties of its Transition1x transition state, $N_\mathrm{FOD}$ and the spin class. We compute both at this structure as described in Section~\ref{sec:dft}, $N_\mathrm{FOD}$ for all reactions and the spin class for 2,490 candidate reactions (SI, Section~S2). Table~\ref{tbl:set} lists the groups.
+
+\begin{table}[htb]
+  \centering
+  \caption{The reaction set. $N_\mathrm{FOD}$ and spin class refer to the Transition1x transition state.}
+  \label{tbl:set}
+  \small
+  \begin{tabular}{lrllp{4.8cm}}
+    \toprule
+    Group & Reactions & Spin class & $N_\mathrm{FOD}$ & Selection \\
+    \midrule
+    Baseline            & 150 & closed-shell    & 0.01--0.20 & random, $N_\mathrm{FOD} < 0.2$ \\
+    Broken-symmetry     & 130 & broken-symmetry & 0.17--1.16 & random, evenly over the depth of the broken-symmetry solution (SI, Section~S2) \\
+    Closed-shell twins  & 130 & closed-shell    & 0.17--1.17 & for each broken-symmetry reaction, the closed-shell reaction of nearest $N_\mathrm{FOD}$ \\
+    High multireference & 100 & broken-symmetry & 1.00--3.26 & random, $N_\mathrm{FOD} \geq 1.0$ \\
+    \midrule
+    Total               & 510 &                 &            & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\FloatBarrier
+\subsection{Evaluation at the Transition1x Transition States}
+\label{sec:evalt1x}
+We begin at the Transition1x transition states, which are part of the OMol25 training data. First, we check how well the models reproduce their training labels. We evaluate each model at these structures and compare its forces with the OMol25 labels. Second, we check the quality of the labels. We recompute all 10,009 transition states with the protocol of Section~\ref{sec:dft} and compare energy, forces and spin class with the labels. The \emph{force error} is the mean absolute difference between model and reference force components,
+\begin{equation}
+  \mathrm{MAE}_F = \frac{1}{3N}\sum_{i=1}^{N}\sum_{\alpha=x,y,z} \left| F^\mathrm{model}_{i\alpha} - F^\mathrm{ref}_{i\alpha} \right|,
+\end{equation}
+where $N$ is the number of atoms. $N_\mathrm{FOD}$ is computed at the same structures. The control model, MACE-T1x, is evaluated in the same way against its own $\omega$B97X/6-31G(d) labels, at the 9,502 Transition1x transition states of its training split.
+
+\FloatBarrier
+\subsection{Transition-State Search}
+\label{sec:search}
+In practice, a model is used to locate a transition state, and the result depends on how accurate the model is at the structure it finds. We therefore let each model search for the transition state itself, with the workflow that Marks et al.\cite{marks2026fsm} found reliable for these models. The freezing string method\cite{behn2011fsm} builds a path between reactant and product and gives a guess for the transition state, which Sella\cite{hermes2022sella} then refines to a first-order saddle point on the model surface. Reactant and product are the Transition1x structures, first relaxed on each model (BFGS, 0.05\,eV/\AA). The search does not use the Transition1x path or transition state. Settings are given in SI Section~S3.
+
+We call the converged structure the located transition state. Of the 2,040 searches (510 reactions, four models), 1,672 located a transition state. Almost all failures occurred while the freezing string was built and depended on the reaction, not on the model (SI, Section~S4). A located transition state need not connect the intended reactant and product. It can, for example, lead to an intermediate. We check this by displacing it along its imaginary mode and relaxing both sides on the model, and give the outcome in the SI (Section~S4). We do not use the check as a filter. Every located transition state enters the error analysis in Section~\ref{sec:errors} and Section~\ref{sec:results}, because the model can be compared with DFT at any structure it identifies as a transition state.
+
+\FloatBarrier
+\subsection{Evaluation at the Located Transition States}
+\label{sec:errors}
+At every located transition state we compute the DFT reference, $N_\mathrm{FOD}$ and the spin class as described in Section~\ref{sec:dft}, so that the error and the multireference character are measured at the same structure.
+
+We use two error measures. The first is the force error of Section~\ref{sec:evalt1x}, now against our DFT reference. The second is the \emph{barrier error}, the difference between the model and the DFT barrier,
+\begin{equation}
+  \Delta\Delta E^\ddagger = \Delta E^\ddagger_\mathrm{model} - \Delta E^\ddagger_\mathrm{DFT}, \qquad \Delta E^\ddagger = E(\mathrm{TS}) - E(\mathrm{R}),
+\end{equation}
+where both barriers are evaluated at the same two structures, the located transition state and the reactant the model relaxed for its search, so that the barrier error contains no difference in geometry. We compare barrier errors with chemical accuracy, 1\,kcal/mol (43\,meV).
+
+We plot each error against $N_\mathrm{FOD}$ at the same structure, separately for closed-shell and broken-symmetry transition states, with a running median over a window of $\pm 0.1$ in $N_\mathrm{FOD}$ (at least 15 structures) and the 25th to 75th percentile. In both evaluations, we summarise errors by their median and give 95\,\% confidence intervals for ratios of medians from 5{,}000 bootstrap resamples.
+
+\section{Results}
+\label{sec:results}
+\FloatBarrier
+\subsection{Force Errors at the Transition1x Transition States}
+\label{sec:t1xforces}
+Figure~\ref{fgr:t1xforces} shows the force error of each model at the Transition1x transition states against $N_\mathrm{FOD}$ at the same structure. Here, the reference is the OMol25 label, which the models were trained on. For closed-shell transition states with low multireference character, by which we mean $N_\mathrm{FOD} < 0.2$, the median force error is 5--12\,meV/\AA{}. It rises steadily with $N_\mathrm{FOD}$. At $N_\mathrm{FOD} \geq 1$, the median force error is 11--25\,meV/\AA{}, 1.9 to 2.3 times the value at low multireference character, depending on the model (Table~\ref{tbl:ratios}). The force error therefore rises with multireference character even at structures the models were trained on.
+
+Broken-symmetry transition states usually have higher $N_\mathrm{FOD}$ than closed-shell ones. To separate the effect of the spin class from that of $N_\mathrm{FOD}$, we pair each broken-symmetry transition state in the range $0.4 \leq N_\mathrm{FOD} < 0.9$ with a closed-shell one whose $N_\mathrm{FOD}$ differs by at most 0.02. This gives 647 pairs. The median force error of the broken-symmetry transition states is 1.05 to 1.11 times that of their closed-shell partners, and for eSEN and UMA-S the confidence interval includes 1 (Table~\ref{tbl:ratios}). At these structures, the spin class therefore adds little to the force error beyond $N_\mathrm{FOD}$.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\textwidth]{v6_t1x_forces.pdf}
+  \caption{Force error of each model at the Transition1x transition states against $N_\mathrm{FOD}$ at the same structure, split by spin class. Force error: mean absolute difference between model and OMol25 force components. Lines show the running median (window $N_\mathrm{FOD} \pm 0.1$, at least 15 structures), bands the 25th to 75th percentile. Structures with errors above 100\,meV/\AA{} are shown as triangles at the upper edge.}
+  \label{fgr:t1xforces}
+\end{figure}
+
+\begin{table}[htb]
+  \centering
+  \caption{Median force and barrier errors at low and high multireference character with the number of structures $n$, their ratio, and the ratio of broken-symmetry (BS) to closed-shell (CS) medians at $0.4 \leq N_\mathrm{FOD} < 0.9$ with 95\,\% bootstrap confidence intervals and the median $N_\mathrm{FOD}$ of each class. At the Transition1x transition states, the BS/CS ratio is taken over 647 pairs matched in $N_\mathrm{FOD}$, at the located transition states over all structures in the range.}
+  \label{tbl:ratios}
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{lrcrcccc}
+    \toprule
+    & \multicolumn{2}{c}{Low MR} & \multicolumn{2}{c}{High MR} & & \multicolumn{2}{c}{Both classes} \\
+    & \multicolumn{2}{c}{CS, $N_\mathrm{FOD} < 0.2$} & \multicolumn{2}{c}{$N_\mathrm{FOD} \geq 1$} & & \multicolumn{2}{c}{$0.4 \leq N_\mathrm{FOD} < 0.9$} \\
+    Model & $n$ & median & $n$ & median & High/low & BS/CS & $N_\mathrm{FOD}$ BS/CS \\
+    \midrule
+    \multicolumn{8}{l}{Force error at the Transition1x transition states (meV/\AA{})} \\
+    eSEN      & 5{,}218 & 11.9 & 173 & 25.1 & 2.1 & 1.05 [0.96--1.12] & 0.61/0.61 \\
+    UMA-S     & 5{,}218 &  8.2 & 173 & 15.8 & 1.9 & 1.06 [0.96--1.13] & 0.61/0.61 \\
+    UMA-M     & 5{,}218 &  5.0 & 173 & 10.9 & 2.2 & 1.10 [1.02--1.17] & 0.61/0.61 \\
+    MACE-OMol & 5{,}218 & 10.3 & 173 & 23.4 & 2.3 & 1.11 [1.02--1.19] & 0.61/0.61 \\
+    \midrule
+    \multicolumn{8}{l}{Force error at the located transition states (meV/\AA{})} \\
+    eSEN      & 128 & 12.7 & 113 & 39.6 & 3.1 & 1.29 [1.03--1.86] & 0.64/0.63 \\
+    UMA-S     & 132 &  9.5 & 114 & 37.2 & 3.9 & 1.61 [1.07--2.24] & 0.65/0.65 \\
+    UMA-M     & 130 &  5.6 & 116 & 21.0 & 3.7 & 1.22 [1.02--1.64] & 0.66/0.69 \\
+    MACE-OMol & 129 & 12.2 & 117 & 53.6 & 4.4 & 1.36 [1.11--1.97] & 0.66/0.62 \\
+    \midrule
+    \multicolumn{8}{l}{Barrier error at the located transition states (meV)} \\
+    eSEN      & 128 &  3.7 & 113 & 18.1 & 4.9 & 2.40 [1.48--3.51] & 0.64/0.63 \\
+    UMA-S     & 132 &  2.0 & 114 & 15.3 & 7.5 & 2.34 [1.65--3.54] & 0.65/0.65 \\
+    UMA-M     & 130 &  3.3 & 115 &  9.8 & 3.0 & 1.15 [0.84--1.99] & 0.66/0.69 \\
+    MACE-OMol & 129 &  4.8 & 117 & 30.9 & 6.4 & 1.14 [0.89--1.98] & 0.65/0.62 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\FloatBarrier
+\subsection{Force Errors at the Located Transition States}
+\label{sec:forces}
+Figure~\ref{fgr:forces} shows the force error of each model at its located transition states against $N_\mathrm{FOD}$ at the same structure. For closed-shell transition states with low multireference character, the median force error is 6--13\,meV/\AA{}. It rises with $N_\mathrm{FOD}$ and is largest around $N_\mathrm{FOD} = 1.0$--1.2. Above this range it is lower again, but it stays well above the value at low multireference character. At $N_\mathrm{FOD} \geq 1$, the median force error is 21--54\,meV/\AA{}, 3.1 to 4.4 times the value at low multireference character, depending on the model (Table~\ref{tbl:ratios}). At the Transition1x transition states of the same reactions, the factor is 1.7 to 2.1 (SI, Table~S7), so the larger rise is not due to the choice of reactions. UMA-M has the smallest force errors at both low and high multireference character, and MACE-OMol the largest at high multireference character, but the relative increase is similar for all models.
+
+At the located transition states, we compare the two spin classes in the range $0.4 \leq N_\mathrm{FOD} < 0.9$, where both occur with nearly the same median $N_\mathrm{FOD}$ (Table~\ref{tbl:ratios}). In this range, broken-symmetry transition states have larger force errors. Their median is 1.2 to 1.6 times that of closed-shell ones, depending on the model, against 1.05 to 1.11 times at the Transition1x transition states. A regression on $N_\mathrm{FOD}$ and spin class and pairs matched in $N_\mathrm{FOD}$ give similar factors (SI, Table~S5). The larger force errors at broken-symmetry transition states therefore do not follow from their higher $N_\mathrm{FOD}$ alone.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\textwidth]{v6_forces.pdf}
+  \caption{Force error of each model at its located transition states against $N_\mathrm{FOD}$ at the same structure, split by spin class. Force error: mean absolute difference between model and DFT force components. Lines show the running median (window $N_\mathrm{FOD} \pm 0.1$, at least 15 structures), bands the 25th to 75th percentile. Structures with errors above 100\,meV/\AA{} are shown as triangles at the upper edge.}
+  \label{fgr:forces}
+\end{figure}
+
+\FloatBarrier
+\subsection{Barrier Errors at the Located Transition States}
+\label{sec:barriers}
+Figure~\ref{fgr:barriers} shows the absolute barrier error of each model at its located transition states against $N_\mathrm{FOD}$ at the same structure. For closed-shell transition states with low multireference character, the median barrier error is 2--5\,meV, well below chemical accuracy (43\,meV). It rises with $N_\mathrm{FOD}$ up to about $N_\mathrm{FOD} = 1$ and stays at this level above it, without the clear maximum seen for the forces. At $N_\mathrm{FOD} \geq 1$, the median barrier error is 10--31\,meV, 3.0 to 7.5 times the value at low multireference character, depending on the model (Table~\ref{tbl:ratios}). Most barriers therefore remain within chemical accuracy, but the share that does not grows from 0--2\,\% at low multireference character to 11\,\% (UMA-M), 21\,\% (UMA-S), 27\,\% (eSEN) and 38\,\% (MACE-OMol) at $N_\mathrm{FOD} \geq 1$. UMA-M has the smallest barrier errors at high multireference character and the smallest increase, and MACE-OMol the largest barrier errors at both low and high multireference character.
+
+We compare the two spin classes in the same way as for the forces (Table~\ref{tbl:ratios}). For eSEN and UMA-S, broken-symmetry transition states have larger barrier errors, with a median 2.4 and 2.3 times that of closed-shell ones. For UMA-M and MACE-OMol, the difference is not clear, and the confidence intervals include 1. For barriers, the effect of the spin class beyond $N_\mathrm{FOD}$ therefore depends on the model.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\textwidth]{v6_barriers.pdf}
+  \caption{Absolute barrier error of each model at its located transition states against $N_\mathrm{FOD}$ at the same structure, split by spin class. Model and DFT barriers are evaluated at the same transition-state and reactant structures. Lines show the running median (window $N_\mathrm{FOD} \pm 0.1$, at least 15 structures), bands the 25th to 75th percentile. The dashed line marks chemical accuracy, 1\,kcal/mol (43\,meV). Structures with errors above 100\,meV are shown as triangles at the upper edge.}
+  \label{fgr:barriers}
+\end{figure}
+
+\FloatBarrier
+\subsection{Quality of the OMol25 Labels}
+\label{sec:labelcheck}
+The force and barrier errors of all four models rise with $N_\mathrm{FOD}$ (Sections~\ref{sec:t1xforces}--\ref{sec:barriers}). One possible cause is that some training labels are not on the lowest SCF solution. OMol25 did not run a stability analysis (Section~\ref{sec:dft}), so it could not detect such cases. We therefore recomputed all 10{,}009 Transition1x transition states with the protocol of Section~\ref{sec:dft}. Of the 9{,}993 calculations that finished, 9{,}953 agree with the OMol25 label to within 1\,meV in energy. For the other 40, the stability analysis finds a lower SCF solution, by 121\,meV in the median. Our energy is never above the OMol25 label. The 40 transition states are concentrated at high multireference character (Table~\ref{tbl:labels}). Their share rises from below 0.1\,\% at $N_\mathrm{FOD} < 0.5$ to 12\,\% at $N_\mathrm{FOD} \geq 1$.
+
+\begin{table}[htb]
+  \centering
+  \caption{Label check at the Transition1x transition states by $N_\mathrm{FOD}$. Checked: transition states for which our calculation finished. Lower: those for which the stability analysis finds an SCF solution more than 1\,meV below the OMol25 label.}
+  \label{tbl:labels}
+  \begin{tabular}{lrr}
+    \toprule
+    $N_\mathrm{FOD}$ & Checked & Lower \\
+    \midrule
+    $< 0.2$   & 5{,}226 &  2 (0.04\,\%) \\
+    0.2--0.5  & 3{,}200 &  2 (0.06\,\%) \\
+    0.5--1    & 1{,}394 & 15 (1.1\,\%)  \\
+    $\geq 1$  &     173 & 21 (12\,\%)   \\
+    \midrule
+    All       & 9{,}993 & 40 (0.4\,\%)  \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+At the Transition1x transition states, the models are compared with these labels. To make sure that the larger errors there do not come from the 40 labels alone, we repeat the analysis of Section~\ref{sec:t1xforces} without them. The factor between high and low multireference character falls only from 1.9--2.3 to 1.8--2.0. Leaving out the 40 reactions also changes little at the located transition states (SI, Table~S6). These labels therefore do not explain the rise directly. They could still contribute indirectly, because a model trained on inconsistent labels may also be less accurate at similar structures whose labels are on the lowest solution. We test this with a control model.
+
+\FloatBarrier
+\subsection{Control Model}
+\label{sec:control}
+
+The control model MACE-T1x (Section~\ref{sec:dft}) is a MACE model that we trained on the restricted $\omega$B97X/6-31G(d) labels of Transition1x. A restricted calculation of a singlet can only give the closed-shell solution, so no label of this dataset is on a broken-symmetry solution. Similar structures therefore cannot have labels on different solutions. At the 9,502 transition states of its training split, its median force error against its own labels rises from 17.5\,meV/\AA{} at low multireference character ($n = 4{,}946$) to 40.7\,meV/\AA{} at $N_\mathrm{FOD} \geq 1$ ($n = 167$), a factor of 2.3 (95\,\% interval 2.1--2.5). The four OMol25 models rise by factors of 1.9--2.3 at the Transition1x transition states (Table~\ref{tbl:ratios}). The absolute errors are not comparable, because the level of theory, the architecture and the amount of training data differ. The rise with $N_\mathrm{FOD}$ is similar. This indicates that inconsistent labels are not required to produce it.
+\FloatBarrier
+
+\section{Discussion}
+\label{sec:discussion}
+
+The errors of the four OMol25 models against their DFT reference grow with multireference character, at the transition states they were trained on and more strongly at those they locate themselves. In this section, we discuss possible causes, relate this result to earlier evaluations of these models, and state what follows for users and for future datasets and models.
+
+\paragraph{Possible causes.}
+Our results speak against two explanations and leave one open. First, the labels are not numerically noisy. Where both protocols reach the same SCF solution, the median difference between our forces and the OMol25 labels is about 0.1\,meV/\AA{}, also at $N_\mathrm{FOD} \geq 1$ (SI, Table~S8). Second, labels that are not on the lowest SCF solution are not the main cause. Such labels occur in OMol25, as we and others find,\cite{pegolo2026density,jiang2026openrxn} so similar structures can have labels on different SCF solutions. In the training data of the control model, all labels are on the closed-shell solution, and its force error still grows with multireference character by a similar factor (Section~\ref{sec:control}). Labels on different SCF solutions may still add to the errors. What remains is that the DFT energy surface itself is harder for a model to learn at these structures. Two reasons are possible. At high multireference character, the HOMO--LUMO gap is small (SI, Section~S6), so energy and forces may respond more strongly to small changes in the structure. A model then needs more training data to describe the surface there. Such structures are rare in this part of the training data, however, where 2\,\% of the transition states have $N_\mathrm{FOD} \geq 1$. We do not test either reason.
+
+The maximum of the force error at the located transition states may be related. It lies at $N_\mathrm{FOD} = 1.0$--1.2. In this range, $\langle S^2\rangle$ of the DFT solution takes values between 0 and 1, while above it $\langle S^2\rangle$ is close to 1 for almost all structures (SI, Table~S9). Similar structures can therefore have closed-shell, partly broken and fully broken solutions in this range, which a model that sees only the structure cannot tell apart. Our data do not test this.
+
+We also cannot say whether the growth of the errors with multireference character is specific to DFT. A model trained on coupled-cluster or multireference data has a reference without broken-symmetry solutions. The near-degeneracy of electronic states is a property of the molecule, however, and not of the method. The energy surface may therefore be hard to learn there with any reference. This can be tested by sorting the errors of such a model against its own reference by $N_\mathrm{FOD}$.
+
+\paragraph{Relation to earlier work.}
+Two earlier studies point in the same direction. Kendall and Z\'ador note that UMA-S agrees best with its DFT reference for closed-shell singlets.\cite{kendall2026uma} Our results add that the error also varies strongly among singlets. It grows steadily with $N_\mathrm{FOD}$, already among closed-shell transition states. Wu et al.\ found that the barrier error of UMA-S against coupled-cluster references is largest at the transition states where single-reference methods are least reliable, 4.3\,kcal/mol on average.\cite{wu2026parc} They attributed this to $\omega$B97M-V, the functional of the model's training data, which is known to be less accurate there.\cite{liu2025rdb7} Our results are consistent with this. Against $\omega$B97M-V, the median barrier error of the models at $N_\mathrm{FOD} \geq 1$ is 0.2--0.7\,kcal/mol (10--31\,meV), well below 4.3\,kcal/mol. The two numbers come from different sets of reactions, so this comparison is only rough. The error of the models is not negligible, however. At $N_\mathrm{FOD} \geq 1$, 11 to 38\,\% of their barriers differ from $\omega$B97M-V by more than 1\,kcal/mol (Section~\ref{sec:barriers}). These barrier errors are evaluated at fixed structures. They do not include the effect of the force errors, which rise 3.1 to 4.4 times and determine which structure a search finds.
+
+\paragraph{Implications.}
+For users, $N_\mathrm{FOD}$ marks the transition states where a result from these models needs care. It costs one semi-local DFT calculation in a small basis set. For datasets, we recommend a stability analysis for every structure, as Liu et al.\ have proposed for reaction barriers.\cite{liu2025rdb7} For benchmarks, an average over a test split hides the dependence on multireference character. Errors sorted by $N_\mathrm{FOD}$ would show whether a new model improves there. For models, two developments aim at these structures. The OMol25 team plans to correct the labels that require a broken-symmetry treatment.\cite{jiang2026openrxn} Wu et al.\ fine-tune UMA-S on coupled-cluster data, which brings its barrier error at difficult transition states from 4.3 to below 1\,kcal/mol.\cite{wu2026parc} Both give the models a better reference. What we measure is something else, namely how well a model reproduces its reference. Better training data alone may not improve this. A model trained on such data may therefore still reproduce it less well as multireference character grows.
+
+\paragraph{Limitations.}
+Our test bed is one dataset. Transition1x contains small molecules of C, H, N and O with at most seven heavy atoms, while the models were trained on far broader data, so our results apply to this kind of chemistry. The label check likewise covers only the Transition1x part of OMol25. We do not know how often other parts are affected. $N_\mathrm{FOD}$ is an estimate of multireference character from fractional occupations, not a multireference calculation, and has no generally accepted thresholds. For orientation, Grimme and Hansen found values up to 0.2 for stable unsaturated organic molecules,\cite{grimme2015fod} and Bauer et al.\ found values above 1 for compounds with marked biradical character in experiment.\cite{bauer2017fod} The transition states were located with one search method. Another method may end at other structures, and the errors we report depend on which structures are found. We evaluated the control model only at the Transition1x transition states and did not run transition-state searches with it. Its result therefore shows only that the errors at those structures grow with multireference character also when all training labels are on the closed-shell solution. At the located transition states, where the errors grow more strongly, we cannot exclude that labels on different SCF solutions contribute.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We evaluated four models trained on OMol25 at transition states of Transition1x reactions, against DFT at the level of theory of their training data. The models reproduce this reference less well as multireference character, measured by $N_\mathrm{FOD}$, grows. From low to high multireference character, the median force error about doubles at the transition states the models were trained on. At the transition states they locate themselves, it rises 3.1 to 4.4 times, and the median barrier error 3.0 to 7.5 times. Some OMol25 labels at high multireference character are not on the lowest SCF solution. These labels do not explain the growth of the errors, as a control model whose training labels are all on the closed-shell solution shows it by a similar factor. Corrected labels or a higher level of theory give the models a better reference, but better training data alone may not solve this problem. We therefore suggest reporting the errors of such models sorted by $N_\mathrm{FOD}$, and using $N_\mathrm{FOD}$ to identify the transition states where their results should be checked.
+
+
+\section*{Data and Software Availability}
+% TODO confirm with the authors: is the repository public, and is a frozen copy (e.g. Zenodo) planned?
+Transition1x\cite{schreiner2022transition1x} and OMol25\cite{omol25} are publicly available, as are the four models (eSEN and UMA through fairchem, MACE-OMol through the MACE repository). The reference calculations were run with ORCA 6.0.1, the $N_\mathrm{FOD}$ calculations with PySCF 2.12.1, and the transition-state searches with ML-FSM 1.0.1 and Sella 2.6.0, which are available from their developers. The scripts of this work and the tables of results from which every number, figure and table of this article is produced are available at \url{https://github.com/benediktpabinger/CCSD-Transition1x}.
+
+\section*{Supporting Information}
+The Supporting Information is available free of charge. It contains the DFT protocol and its agreement with the OMol25 labels (Section~S1), the selection of the reactions (Section~S2), the settings of the transition-state search (Section~S3), the outcome of the searches (Section~S4), details of the error measures and of the spin-class comparison (Section~S5), and the checks on possible causes of the errors, including the settings of the control model (Section~S6).
+
+\section*{Acknowledgements}
+% TODO funding, computing resources (Niflheim), people to thank. ACS also asks that the use of AI tools is stated here.
+TODO
+
+\section*{Notes}
+The authors declare no competing financial interest.
+
+\printbibliography
+
+
+\newpage
+\section*{For Table of Contents Only}
+% TODO graphic, 3.25 in x 1.75 in. figures/paper/toc_final.png shows the old story (share of intended transition
+% states) and does not fit this manuscript.
+\begin{center}
+\fbox{\parbox[c][1.75in][c]{3.25in}{\centering TOC graphic}}
+\end{center}
+
+\end{document}

@@ -1,10 +1,11 @@
 % 2.1 Computational Details -- DFT reference
+\FloatBarrier
 \subsection{Computational Details}
 \label{sec:dft}
 \paragraph{DFT reference.}
-Reference energies and forces are computed at the OMol25 level of theory, $\omega$B97M-V/def2-TZVPD\cite{mardirossian2016wb97mv,weigend2005def2}, with ORCA 6.0.1\cite{orca6} (RI-J, COSX, DEFGRID3, tight SCF convergence, as in OMol25\cite{omol25}). Each structure is computed in the unrestricted Kohn--Sham (UKS) formalism from an unperturbed initial guess, which for a singlet converges to the closed-shell solution. A wavefunction stability analysis\cite{seeger1977,bauernschmitt1996} then tests this solution. If it is unstable, the SCF is reoptimized on the lower-energy, broken-symmetry solution. Energy and forces are taken from the final solution.
+Reference energies and forces are computed at the OMol25 level of theory, $\omega$B97M-V/def2-TZVPD,\cite{mardirossian2016wb97mv,weigend2005def2,rappoport2010def2} with ORCA 6.0.1\cite{orca6} (RI-J, COSX, DEFGRID3, tight SCF convergence, as in OMol25\cite{omol25}). Each structure is computed in the unrestricted Kohn--Sham (UKS) formalism from an unperturbed initial guess, which for a singlet converges to the closed-shell solution. A wavefunction stability analysis\cite{seeger1977,bauernschmitt1996} then tests this solution. If it is unstable, the SCF is reoptimized on the lower-energy, broken-symmetry solution. Energy and forces are taken from the final solution.
 
-In contrast, OMol25 did not run a stability analysis when computing its labels. It broke the spin symmetry of the initial guess by rotating the $\beta$ HOMO and LUMO by 20$^\circ$\cite{omol25}. This allows the SCF to reach a broken-symmetry solution but does not guarantee it. If the SCF returns to the closed-shell solution, this does not show that no lower-energy solution exists. Our protocol does not leave this open, because the stability analysis tests every converged solution and the SCF continues to a lower solution where one is found. Where both protocols reach the same solution, our energies and forces agree with the OMol25 labels to within 0.1\,meV in energy and 0.013\,eV/\AA{} in the largest force component (SI, Section~S1). For a small share of structures, our protocol finds an SCF solution lower in energy than the OMol25 label, and for none a higher one (Section~\ref{sec:labelcheck}).
+In contrast, OMol25 did not run a stability analysis when computing its labels. It broke the spin symmetry of the initial guess by rotating the $\beta$ HOMO and LUMO by 20$^\circ$.\cite{omol25} This allows the SCF to reach a broken-symmetry solution but does not guarantee it. If the SCF returns to the closed-shell solution, this does not show that no lower-energy solution exists. Our protocol does not leave this open, because the stability analysis tests every converged solution and the SCF continues to a lower solution where one is found. Where both protocols reach the same solution, our energies and forces agree with the OMol25 labels to within 0.1\,meV in energy and 0.013\,eV/\AA{} in the largest force component (SI, Section~S1). For a small share of structures, our protocol finds an SCF solution lower in energy than the OMol25 label, and for none a higher one (Section~\ref{sec:labelcheck}).
 
 % TODO bib keys, all from memory, verify:
 %   mardirossian2016wb97mv  J. Chem. Phys. 144, 214110 (2016)
@@ -21,13 +22,13 @@ We assign the spin class from the final UKS solution. A structure is \emph{broke
 % 2.1 Computational Details -- multireference character
 % Numbers: results/fod_ts_all.csv (10,073), results/fod_model_ts.csv (1,662)
 \paragraph{Multireference character.}
-As a measure of multireference character, we use the fractional occupation number weighted electron density, $N_\mathrm{FOD}$\cite{grimme2015fod}. It counts the electrons in fractionally occupied orbitals of a finite-temperature DFT calculation. Values near zero mean that a single determinant describes the structure well, and larger values indicate stronger static correlation. We compute $N_\mathrm{FOD}$ with PBE/def2-SVP at $T_\mathrm{el} = 5000$\,K in PySCF 2.12.1\cite{pyscf}.
+As a measure of multireference character, we use the fractional occupation number weighted electron density, $N_\mathrm{FOD}$.\cite{grimme2015fod} It counts the electrons in fractionally occupied orbitals of a finite-temperature DFT calculation. Values near zero mean that a single determinant describes the structure well, and larger values indicate stronger static correlation. We compute $N_\mathrm{FOD}$ with PBE/def2-SVP at $T_\mathrm{el} = 5000$\,K in PySCF 2.12.1.\cite{pyscf}
 
 % 2.1 Computational Details -- models
 % Marks et al. used UMA-S 1.1, UMA-M 1.1, eSEN-S, MACE-OMol25 (marks.txt l. 285-297).
 % Software versions (fairchem-core 2.20.0, mace-torch 0.3.15) -> Data and Software Availability.
 \paragraph{Models.}
-We test four machine-learned interatomic potentials trained on OMol25: eSEN-sm-conserving\cite{fu2025esen}, UMA-S 1.2 and UMA-M 1.1\cite{wood2025uma}, and MACE-OMol-0 (extra large)\cite{batatia2025maceomol}. All four are trained to reproduce $\omega$B97M-V/def2-TZVPD energies and forces. Marks et al.\ benchmarked the same four models, with UMA-S 1.1 in place of UMA-S 1.2.\cite{marks2026fsm} Kendall and Z\'ador\cite{kendall2026uma} and Wu et al.\cite{wu2026parc} tested earlier versions of UMA-S. eSEN and MACE-OMol are trained on OMol25 alone. The two UMA models are also trained on datasets of materials, surfaces and molecular crystals, and UMA-M is the larger of the two. eSEN and the UMA models run in single precision, the fairchem default, and MACE-OMol in double precision.
+We test four machine-learned interatomic potentials trained on OMol25: eSEN-sm-conserving,\cite{fu2025esen} UMA-S 1.2 and UMA-M 1.1,\cite{wood2025uma} and MACE-OMol-0 (extra large).\cite{batatia2025maceomol} All four are trained to reproduce $\omega$B97M-V/def2-TZVPD energies and forces. Marks et al.\ benchmarked the same four models, with UMA-S 1.1 in place of UMA-S 1.2.\cite{marks2026fsm} Kendall and Z\'ador\cite{kendall2026uma} and Wu et al.\cite{wu2026parc} tested earlier versions of UMA-S. eSEN and MACE-OMol are trained on OMol25 alone. The two UMA models are also trained on datasets of materials, surfaces and molecular crystals, and UMA-M is the larger of the two. eSEN and the UMA models run in single precision, the fairchem default, and MACE-OMol in double precision.
 
 Every structure is given to the models as a neutral singlet (charge 0, spin multiplicity 1). The models have no input that distinguishes a closed-shell from a broken-symmetry solution. What they predict for a broken-symmetry reaction follows from the labels they were trained on.
 
@@ -39,6 +40,7 @@ Some OMol25 labels of the Transition1x transition states are not on the lowest S
 % stab_*_orca6.csv (2,490 candidate reactions),
 % d24_set.csv + d29_set.csv (groups, depth bins 30/34/33/33, high all bs)
 % TODO verify against Schreiner et al.: CI-NEB at wB97x/6-31G(d), "about 9.6 million"
+\FloatBarrier
 \subsection{Reactions}
 \label{sec:reactions}
 
@@ -46,7 +48,8 @@ We draw reactions from Transition1x,\cite{schreiner2022transition1x} a dataset o
 
 Most Transition1x transition states have low multireference character (Figure~\ref{fgr:landscape}). Only 16\,\% have $N_\mathrm{FOD} \geq 0.5$ and 2\,\% have $N_\mathrm{FOD} \geq 1$, and broken symmetry becomes common only at high $N_\mathrm{FOD}$. A random sample would therefore contain few of the reactions we are interested in.
 
-\begin{figure}
+\begin{figure}[htb]
+  \centering
   \includegraphics[width=0.8\textwidth]{Reactions.png}
   \caption{Multireference character of 10,009 Transition1x transition states, split by spin class (top), and the share of broken-symmetry transition states against $N_\mathrm{FOD}$ (bottom). Spin class here is from the OMol25 label, $\langle S^2\rangle > 0.05$, which is available for all transition states. It agrees with the spin class from our own calculation at 9,968 of the 9,993 transition states where that calculation finished (Section~\ref{sec:labelcheck}).}
   \label{fgr:landscape}
@@ -54,25 +57,28 @@ Most Transition1x transition states have low multireference character (Figure~\r
 
 We therefore draw 510 reactions so that the set covers low and high multireference character, and closed-shell and broken-symmetry reactions. We classify each reaction by two properties of its Transition1x transition state, $N_\mathrm{FOD}$ and the spin class. We compute both at this structure as described in Section~\ref{sec:dft}, $N_\mathrm{FOD}$ for all reactions and the spin class for 2,490 candidate reactions (SI, Section~S2). Table~\ref{tbl:set} lists the groups.
 
-\begin{table}
+\begin{table}[htb]
+  \centering
   \caption{The reaction set. $N_\mathrm{FOD}$ and spin class refer to the Transition1x transition state.}
   \label{tbl:set}
-  \begin{tabular}{lrllp{5.2cm}}
-    \hline
+  \small
+  \begin{tabular}{lrllp{4.8cm}}
+    \toprule
     Group & Reactions & Spin class & $N_\mathrm{FOD}$ & Selection \\
-    \hline
+    \midrule
     Baseline            & 150 & closed-shell    & 0.01--0.20 & random, $N_\mathrm{FOD} < 0.2$ \\
-    Broken-symmetry     & 130 & broken-symmetry & 0.17--1.16 & random, evenly over the depth of the broken-symmetry solution (SI) \\
+    Broken-symmetry     & 130 & broken-symmetry & 0.17--1.16 & random, evenly over the depth of the broken-symmetry solution (SI, Section~S2) \\
     Closed-shell twins  & 130 & closed-shell    & 0.17--1.17 & for each broken-symmetry reaction, the closed-shell reaction of nearest $N_\mathrm{FOD}$ \\
     High multireference & 100 & broken-symmetry & 1.00--3.26 & random, $N_\mathrm{FOD} \geq 1.0$ \\
-    \hline
+    \midrule
     Total               & 510 &                 &            & \\
-    \hline
+    \bottomrule
   \end{tabular}
 \end{table}
 
 % 2.3 Evaluation at the Transition1x transition states. Numbers: results/model_sp_ts_all.csv (all 10,009 TS, D03/D08),
 % label check: job_label_all.sh (D46), all 10,009 TS
+\FloatBarrier
 \subsection{Evaluation at the Transition1x Transition States}
 \label{sec:evalt1x}
 We begin at the Transition1x transition states, which are part of the OMol25 training data. First, we check how well the models reproduce their training labels. We evaluate each model at these structures and compare its forces with the OMol25 labels. Second, we check the quality of the labels. We recompute all 10,009 transition states with the protocol of Section~\ref{sec:dft} and compare energy, forces and spin class with the labels. The \emph{force error} is the mean absolute difference between model and reference force components,
@@ -82,6 +88,7 @@ We begin at the Transition1x transition states, which are part of the OMol25 tra
 where $N$ is the number of atoms. $N_\mathrm{FOD}$ is computed at the same structures. The control model, MACE-T1x, is evaluated in the same way against its own $\omega$B97X/6-31G(d) labels, at the 9,502 Transition1x transition states of its training split.
 
 % 2.4 Transition-state search. Settings: pipeline/fsm_search.py
+\FloatBarrier
 \subsection{Transition-State Search}
 \label{sec:search}
 In practice, a model is used to locate a transition state, and the result depends on how accurate the model is at the structure it finds. We therefore let each model search for the transition state itself, with the workflow that Marks et al.\cite{marks2026fsm} found reliable for these models. The freezing string method\cite{behn2011fsm} builds a path between reactant and product and gives a guess for the transition state, which Sella\cite{hermes2022sella} then refines to a first-order saddle point on the model surface. Reactant and product are the Transition1x structures, first relaxed on each model (BFGS, 0.05\,eV/\AA). The search does not use the Transition1x path or transition state. Settings are given in SI Section~S3.
@@ -92,6 +99,7 @@ We call the converged structure the located transition state. Of the 2,040 searc
 % 2.5 Evaluation at the located transition states
 % Numbers: search_checks.csv (fsm: 2,040 started, 1,672 converged), d37_forces.csv (1,662),
 % d37_forces_missing.csv (10, no DFT gradient), d40_barriers.csv (1,658), d40_barriers_missing.csv (4)
+\FloatBarrier
 \subsection{Evaluation at the Located Transition States}
 \label{sec:errors}
 At every located transition state we compute the DFT reference, $N_\mathrm{FOD}$ and the spin class as described in Section~\ref{sec:dft}, so that the error and the multireference character are measured at the same structure.

@@ -1,4 +1,5 @@
-\section{S1\quad DFT Protocol}
+\section{DFT Protocol}
+\label{si:dft}
 
 \subsection*{Input}
 All reference calculations use ORCA 6.0.1. Each structure is computed in two runs. The first is a UKS single point with stability analysis:
@@ -18,27 +19,28 @@ end
 The second computes energy and forces (\texttt{EnGrad}) and reads the converged orbitals of the first run (\texttt{MORead}). A gradient run from a fresh guess could converge back to the closed-shell solution. Its forces would then belong to a different solution than the one the spin class was determined on.
 
 \subsection*{ORCA version}
-OMol25 used ORCA 6.0.0\cite{omol25}. In that version, the stability analysis reports spurious negative eigenvalues for $\omega$B97M-V; in a test on 17 structures, 9 runs aborted. ORCA 6.0.1 corrects this for all but a few structures (see below). OMol25 itself was not affected, because it did not use the stability analysis.
+OMol25 used ORCA 6.0.0.\cite{omol25} In that version, the stability analysis reports spurious negative eigenvalues for $\omega$B97M-V. In a test on 17 structures, 9 runs aborted. ORCA 6.0.1 corrects this for all but a few structures (see below). OMol25 itself was not affected, because it did not use the stability analysis.
 
 \subsection*{Agreement with the OMol25 labels}
-We recomputed 44 Transition1x transition states with this protocol, and also with ORCA 5.0.4 (Table~S1). Both versions give the same spin class as OMol25 for all 44 structures (27 closed-shell, 17 broken-symmetry). The energy deviates from the OMol25 label by a nearly constant 0.07\,meV, at most 0.1\,meV. The largest force component deviates by at most 0.013\,eV/\AA{}.
+We recomputed 44 Transition1x transition states with this protocol, and also with ORCA 5.0.4 (Table~\ref{tab:S1}). Both versions give the same spin class as OMol25 for all 44 structures (27 closed-shell, 17 broken-symmetry). The energy deviates from the OMol25 label by a nearly constant 0.07\,meV, at most 0.1\,meV. The largest force component deviates by at most 0.013\,eV/\AA{}.
 
-\begin{table}[h]
+\begin{table}[htb]
+  \centering
   \caption{Deviation of our protocol from the OMol25 labels and between ORCA versions, at 44 Transition1x transition states. Force: difference of the largest force component.}
   \label{tab:S1}
   \begin{tabular}{lcccc}
-    \hline
+    \toprule
     & \multicolumn{2}{c}{Energy (meV)} & \multicolumn{2}{c}{Force (eV/\AA)} \\
     Comparison & median & max & median & max \\
-    \hline
+    \midrule
     ORCA 6.0.1 vs OMol25      & 0.072  & 0.098 & 0.0004 & 0.013 \\
     ORCA 6.0.1 vs ORCA 5.0.4  & 0.0001 & 0.028 & 0.0006 & 0.007 \\
-    \hline
+    \bottomrule
   \end{tabular}
 \end{table}
 
 \subsection*{Label check at all Transition1x transition states}
-Of the 10,009 calculations, 9,993 finished. In 8, the iterative solver of the stability analysis diverged. In 6, the stability analysis found a slightly negative eigenvalue ($-0.00002$ to $-0.0007$\,E$_\mathrm{h}$), the restarted SCF returned to the same energy, and ORCA stopped. In 2, the first SCF did not converge. These 16 transition states have $N_\mathrm{FOD}$ between 0.03 and 0.80. At the 9,953 transition states where the energy agrees with the OMol25 label, the mean absolute difference of the force components is 0.00008\,eV/\AA{} in the median. The largest difference of a single force component is 0.09\,eV/\AA{}. The 11 transition states with a difference above 0.02\,eV/\AA{} all have a small but non-zero $\langle S^2\rangle$ in the OMol25 label (0.006--0.04); they lie at the onset of broken symmetry.
+Of the 10,009 calculations, 9,993 finished. In 8, the iterative solver of the stability analysis diverged. In 6, the stability analysis found a slightly negative eigenvalue ($-0.00002$ to $-0.0007$\,E$_\mathrm{h}$), the restarted SCF returned to the same energy, and ORCA stopped. In 2, the first SCF did not converge. These 16 transition states have $N_\mathrm{FOD}$ between 0.03 and 0.80. At the 9,953 transition states where the energy agrees with the OMol25 label, the mean absolute difference of the force components is 0.00008\,eV/\AA{} in the median. The largest difference of a single force component is 0.09\,eV/\AA{}. The 11 transition states with a difference above 0.02\,eV/\AA{} all have a small but non-zero $\langle S^2\rangle$ in the OMol25 label (0.006--0.04). They lie at the onset of broken symmetry.
 
 % Numbers: results/label_all.csv (status, f_mae, f_max); failure types from the uks_sp.out of the 16 runs in ~/orca6_label_all
 % TODO failure types (8/6/2) and eigenvalue range need a results file for the checker
@@ -48,28 +50,30 @@ Of the 10,009 calculations, 9,993 finished. In 8, the iterative solver of the st
 % TODO "9 of 17" is from D16 (docs/paper_decisions.md); needs a results file for the checker
 % TODO the 38 lower solutions (table) go to S2 next to the label check
 
-\section{S2\quad Reaction Selection}
+\section{Reaction Selection}
+\label{si:selection}
 % Numbers: results/{s2pos,cshigh,twins,base}_selection.csv (selected), results/stab_{s2pos,cshigh,twins,base}_orca6.csv
 % (finished; union 2,490, one reaction in both twins and base; group_ours 1,174 bs / 1,316 closed),
 % results/d24_set.csv + results/d29_set.csv (510 reactions, depth bins, twin N_FOD differences),
 % scripts pipeline/mk_stab_tasks.py, mk_twins_tasks.py, mk_pilot.py, mk_d24.py, mk_d29.py (all seed 0). TODO checker.
-The 510 reactions were selected in two steps. We first chose candidate reactions and computed the spin class of their Transition1x transition states with the protocol of Section~S1. We then drew the four groups from these candidates. This selection was made before the label check of the main text. For the label check, we later applied the same protocol to all remaining Transition1x transition states. The spin class from our own calculation was therefore available for 2,490 reactions when the set was drawn, and is available for 9,993 now.
+The 510 reactions were selected in two steps. We first chose candidate reactions and computed the spin class of their Transition1x transition states with the protocol of Section~\ref{si:dft}. We then drew the four groups from these candidates. This selection was made before the label check of the main text. For the label check, we later applied the same protocol to all remaining Transition1x transition states. The spin class from our own calculation was therefore available for 2,490 reactions when the set was drawn, and is available for 9,993 now.
 
 \subsection*{Candidates}
-$N_\mathrm{FOD}$ was computed for all reactions. Candidates were chosen with $N_\mathrm{FOD}$ and the OMol25 $\langle S^2\rangle$, which is available for every transition state. Table~S2 lists the four candidate sets. One reaction is in two sets, so 2,500 reactions were selected, and the calculation finished for 2,490 of them. Of these, 1,174 are broken-symmetry and 1,316 closed-shell in our calculation.
+$N_\mathrm{FOD}$ was computed for all reactions. Candidates were chosen with $N_\mathrm{FOD}$ and the OMol25 $\langle S^2\rangle$, which is available for every transition state. Table~\ref{tab:S2} lists the four candidate sets. One reaction is in two sets, so 2,500 reactions were selected, and the calculation finished for 2,490 of them. Of these, 1,174 are broken-symmetry and 1,316 closed-shell in our calculation.
 
-\begin{table}[h]
+\begin{table}[htb]
+  \centering
   \caption{Candidate sets. $\langle S^2\rangle$ is the OMol25 value at the Transition1x transition state.}
   \label{tab:S2}
   \begin{tabular}{p{9.5cm}rr}
-    \hline
+    \toprule
     Set & Selected & Finished \\
-    \hline
+    \midrule
     All reactions with $\langle S^2\rangle > 0.001$ & 1,278 & 1,271 \\
     All reactions with $\langle S^2\rangle \leq 0.001$ and $N_\mathrm{FOD} > 0.5$ & 658 & 656 \\
     For each reaction with $\langle S^2\rangle > 0.001$ and $N_\mathrm{FOD} < 0.5$, the reaction with $\langle S^2\rangle \leq 0.001$ of nearest $N_\mathrm{FOD}$ & 365 & 364 \\
     Random sample of reactions with $\langle S^2\rangle \leq 0.001$ and $N_\mathrm{FOD} < 0.2$ & 200 & 200 \\
-    \hline
+    \bottomrule
   \end{tabular}
 \end{table}
 
@@ -86,24 +90,27 @@ All groups use the spin class from our own calculation. All random draws use a f
 
 The set is a sample stratified by multireference character and spin class, not a random sample of Transition1x. We therefore report results by group and against $N_\mathrm{FOD}$.
 
-\section{S3\quad Transition-State Search}
-The search follows Marks et al.\cite{marks2026fsm} and uses ML-FSM 1.0.1\cite{marks2026fsm} and Sella 2.6.0\cite{hermes2022sella} with ASE.
+\section{Transition-State Search}
+\label{si:search}
+The search follows Marks et al.\cite{marks2026fsm} It uses ML-FSM 1.0.1,\cite{marks2025fsm,marks2026fsm} Sella 2.6.0\cite{hermes2022sella} and ASE.\cite{larsen2017ase}
 
 \paragraph{Endpoints.} The Transition1x reactant and product are relaxed on each model with BFGS to a largest atomic force below 0.05\,eV/\AA{} (at most 2,000 steps). Overall translation and rotation between the two are removed before the search.
 
-\paragraph{Freezing string.} The string is grown from both ends with 18 nodes, interpolated in redundant internal coordinates. Each new node is optimized perpendicular to the path with L-BFGS-B in Cartesian coordinates (at most 2 optimization steps with 3 line-search steps each, step length at most 0.05\,\AA). The node of highest model energy is the transition-state guess.
+\paragraph{Freezing string.} The string is grown from both ends with 18 nodes, interpolated in redundant internal coordinates. The settings are listed in Table~\ref{tab:S3}. Each new node is optimized perpendicular to the path with L-BFGS-B in Cartesian coordinates (at most 2 optimization steps with 3 line-search steps each, step length at most 0.05\,\AA). The node of highest model energy is the transition-state guess.
 
 \paragraph{Saddle-point refinement.} Sella refines the guess to a first-order saddle point in internal coordinates, until the largest atomic force is below 0.05\,eV/\AA{}, with at most 1,000 steps. Runs that do not converge are not used for the error analysis.
 
-\begin{table}[h]
+\begin{table}[htb]
+  \centering
   \caption{Settings of the transition-state search.}
+  \label{tab:S3}
   \begin{tabular}{ll}
-    \hline
+    \toprule
     Endpoint relaxation & BFGS, 0.05\,eV/\AA, $\leq$ 2,000 steps \\
     Freezing string     & 18 nodes, redundant internal coordinates \\
     Node optimization   & L-BFGS-B, 2 steps, 3 line-search steps, max.\ step 0.05\,\AA \\
     Saddle refinement   & Sella, order 1, internal coordinates, 0.05\,eV/\AA, $\leq$ 1,000 steps \\
-    \hline
+    \bottomrule
   \end{tabular}
 \end{table}
 % TODO check the meaning of the CartesianOptimizer arguments ('L-BFGS-B', 2, 3, 0.05) in ML-FSM;
@@ -111,9 +118,10 @@ The search follows Marks et al.\cite{marks2026fsm} and uses ML-FSM 1.0.1\cite{ma
 % TODO eSEN endpoints come from the NEB runs (omol_neb.py, same BFGS settings) -- check steps limit there.
 % Source: ~/opt/mlfsm_src (thegomeslab, commit f1f53a0), ~/venvs/sella (sella 2.6.0)
 
-\section{S4\quad Located Transition States}
+\section{Located Transition States}
+\label{si:located}
 
-\paragraph{Converged searches.} Of 2,040 searches (510 reactions, four models), 1,672 located a transition state (Table~S4). Of the 368 failures, 367 occurred while the freezing string was built: the back transformation from redundant internal coordinates to Cartesian coordinates did not converge within 200 iterations. These failures come from 102 reactions, 81 of which fail on all four models, so they depend on the reaction geometry rather than the model. The high-multireference group is affected least (38 of 400 searches, against 99 of 600 for the baseline, 125 of 520 for the closed-shell twins and 106 of 520 for the broken-symmetry group). One further search reached the step limit of Sella. For 10 of these, the DFT gradient calculation did not finish, leaving 1,662 located transition states with a DFT force. For 4 more, the DFT gradient at the reactant is missing, leaving 1,658 barriers.
+\paragraph{Converged searches.} Of 2,040 searches (510 reactions, four models), 1,672 located a transition state (Table~\ref{tab:S4}). Of the 368 failures, 367 occurred while the freezing string was built. The back transformation from redundant internal coordinates to Cartesian coordinates did not converge within 200 iterations. These failures come from 102 reactions, 81 of which fail on all four models, so they depend on the reaction geometry rather than the model. The high-multireference group is affected least (38 of 400 searches, against 99 of 600 for the baseline, 125 of 520 for the closed-shell twins and 106 of 520 for the broken-symmetry group). One further search reached the step limit of Sella. For 10 of these, the DFT gradient calculation did not finish, leaving 1,662 located transition states with a DFT force. For 4 more, the DFT gradient at the reactant is missing, leaving 1,658 barriers.
 
 \paragraph{Check for the intended saddle.} Each converged structure is checked on the model surface, in double precision:
 \begin{enumerate}
@@ -132,72 +140,160 @@ This is a short downhill relaxation in both directions, not a full intrinsic rea
   \item \textbf{Unresolved}: a downhill relaxation did not converge.
 \end{itemize}
 
-\begin{table}[h]
-  \caption{Converged searches and the share of each class, pooled over the four models. Percentages of converged searches.}
+\begin{table}[htb]
+  \centering
+  \caption{Converged searches and the share of each class, pooled over the four models. Percentages of converged searches. Other: other reaction. No saddle: not a saddle. Higher: higher-order saddle.}
+  \label{tab:S4}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
   \begin{tabular}{lrrrrrrrr}
-    \hline
-    Group & Converged & Intended & Intermediate & Same end & Other & Not a saddle & Higher-order & Unresolved \\
-    \hline
+    \toprule
+    Group & Converged & Intended & Intermediate & Same end & Other & No saddle & Higher & Unresolved \\
+    \midrule
     Baseline           & 501 & 86 & 10 & 1 & 1 & 1  & 1 & 0 \\
     Closed-shell twins & 395 & 50 & 33 & 2 & 7 & 6  & 3 & 0 \\
     Broken-symmetry    & 414 & 36 & 43 & 3 & 8 & 8  & 1 & 0 \\
     High multireference& 362 & 21 & 50 & 9 & 9 & 10 & 1 & 0 \\
-    \hline
+    \bottomrule
   \end{tabular}
 \end{table}
 % Per model: results/search_checks.csv (started / converged / passed per model and group) -> Table S2.
 % Classes: ~/neb_fsm/check_v2/<model>/*_fsm.json (route, one_end, same_end, elsewhere, no_mode, multi, unconverged).
 % 2 unresolved (1 bs, 1 high), both MACE-OMol.
 
-\paragraph{DFT comparison.} For 9 high-multireference reactions where the search located an intermediate, a DFT saddle optimization with an intrinsic reaction coordinate calculation confirmed the intermediate in all 9 cases.
-% TODO check the pilot numbers and wording against the D36 pilot report before using
+% The paragraph on the DFT refinement pilot (9 reactions) was removed on 2026-12-14: its numbers were never checked
+% against results/marks_pilot.csv (D36) and the main text does not use it.
 
-\section{S5\quad Error Measures}
-\paragraph{DFT energies.} The DFT energies in the barrier are taken from the same gradient calculation as the forces, on the final UKS orbitals (Section~S1). In this calculation the VV10 nonlocal correlation of $\omega$B97M-V is evaluated self-consistently, so its energy differs slightly from that of the preceding single point.
+\section{Error Measures and Spin-Class Comparison}
+\label{si:errors}
+\paragraph{DFT energies.} The DFT energies in the barrier are taken from the same gradient calculation as the forces, on the final UKS orbitals (Section~\ref{si:dft}). In this calculation the VV10 nonlocal correlation of $\omega$B97M-V is evaluated self-consistently, so its energy differs slightly from that of the preceding single point.
 
 \paragraph{Reactant.} The reactant each model relaxed for its search is computed with the same protocol as the transition state, including the stability analysis, so that a broken-symmetry reactant is treated in the same way.
 
-\paragraph{Sign.} A positive barrier error, $\Delta\Delta E^\ddagger > 0$, means that the model overestimates the barrier; a negative one, that it underestimates it.
+\paragraph{Sign.} A positive barrier error, $\Delta\Delta E^\ddagger > 0$, means that the model overestimates the barrier, and a negative one that it underestimates it.
 % Source: pipeline/d40_table.py (error_mev = barrier_model - barrier_dft, EnGrad on UKS orbitals at TS and R),
 % results/d40_barriers.csv. Missing calculations are listed in S4.
 
+% Table S5: results/bs_vs_cs_matched.csv (pipeline/bs_vs_cs_matched.py)
+\paragraph{Spin class at the same $N_\mathrm{FOD}$.} In the main text, the two spin classes are compared at the located transition states by the ratio of their median errors in the range $0.4 \leq N_\mathrm{FOD} < 0.9$. Table~\ref{tab:S5} gives two further estimates for the same range. The first is a regression of the logarithm of the error on $N_\mathrm{FOD}$ and the spin class, where the factor is the exponential of the coefficient of the spin class. The second uses matched pairs. Each closed-shell transition state is paired with the nearest unused broken-symmetry transition state within 0.05 in $N_\mathrm{FOD}$, and the factor is the ratio of the medians over the pairs. For the forces, the regression gives factors of 1.35 to 1.55 and the matched pairs 1.48 to 1.61. The intervals of the regression exclude 1 for all four models, and those of the matched pairs for eSEN only. For the barriers, both estimates are above 1 for eSEN and UMA-S and not clear for UMA-M and MACE-OMol, as in the main text.
+
+\begin{table}[htb]
+  \centering
+  \caption{Factor between broken-symmetry (BS) and closed-shell (CS) transition states at $0.4 \leq N_\mathrm{FOD} < 0.9$, at the located transition states, from a regression and from matched pairs, with 95\,\% bootstrap confidence intervals. $n$: number of BS/CS transition states in the range.}
+  \label{tab:S5}
+  \begin{tabular}{llcrc}
+    \toprule
+    Model & $n$ BS/CS & Regression & Pairs & Matched pairs \\
+    \midrule
+    \multicolumn{5}{l}{Force error} \\
+    eSEN      & 77/50 & 1.41 [1.10--1.81] & 50 & 1.48 [1.12--2.06] \\
+    UMA-S     & 77/51 & 1.55 [1.21--1.98] & 51 & 1.61 [0.98--2.04] \\
+    UMA-M     & 80/52 & 1.35 [1.05--1.72] & 52 & 1.60 [0.99--2.18] \\
+    MACE-OMol & 70/54 & 1.36 [1.05--1.79] & 54 & 1.56 [0.97--2.30] \\
+    \midrule
+    \multicolumn{5}{l}{Barrier error} \\
+    eSEN      & 77/50 & 2.12 [1.29--3.46] & 50 & 1.69 [0.85--3.07] \\
+    UMA-S     & 77/51 & 2.19 [1.45--3.33] & 51 & 2.76 [0.86--3.56] \\
+    UMA-M     & 80/52 & 1.20 [0.80--1.83] & 52 & 1.41 [0.76--1.95] \\
+    MACE-OMol & 69/54 & 1.08 [0.69--1.69] & 54 & 1.47 [0.97--1.79] \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 % S6 Cause checks. Numbers: results/cause_checks.csv (pipeline/cause_checks.py); MACE-T1x settings from the thesis, docs/overleaf_v2/02_Delta.tex
-\section{S6 What the error rise is not caused by}
+\section{Checks on Possible Causes}
 \label{si:cause}
-% Table S5: results/label_robustness.csv (pipeline/label_robustness.py). TODO checker
-\paragraph{Without the reactions whose OMol25 label is not on the lowest SCF solution.} For 40 Transition1x transition states, our calculation finds an SCF solution more than 1\,meV below the OMol25 label (Section~S1). Table~S5 repeats the comparison between high and low multireference character of the main text without these 40 reactions. At $N_\mathrm{FOD} \geq 1$, this removes 21 of the 173 Transition1x transition states and 12 to 16 located transition states per model. At low multireference character, it removes at most one structure.
+% Table S6: results/label_robustness.csv (pipeline/label_robustness.py). TODO checker
+\paragraph{Without the reactions whose OMol25 label is not on the lowest SCF solution.} For 40 Transition1x transition states, our calculation finds an SCF solution more than 1\,meV below the OMol25 label (Section~\ref{si:dft}). Table~\ref{tab:S6} repeats the comparison between high and low multireference character of the main text without these 40 reactions. At $N_\mathrm{FOD} \geq 1$, this removes 21 of the 173 Transition1x transition states and 12 to 16 located transition states per model. At low multireference character, it removes at most one structure.
 
-\begin{table}[h]
+\begin{table}[htb]
+  \centering
   \caption{Median error at $N_\mathrm{FOD} \geq 1$ and its ratio to the median at low multireference character (closed-shell, $N_\mathrm{FOD} < 0.2$), with all reactions and without the 40 reactions whose OMol25 label is not on the lowest SCF solution. $n$: number of structures at $N_\mathrm{FOD} \geq 1$. Last column: share of barrier errors above 43\,meV at $N_\mathrm{FOD} \geq 1$, with all reactions and without the 40.}
+  \label{tab:S6}
   \begin{tabular}{lrccrccc}
-    \hline
+    \toprule
     & \multicolumn{3}{c}{All reactions} & \multicolumn{3}{c}{Without the 40} & \\
     Model & $n$ & median & High/low & $n$ & median & High/low & $>$ 43\,meV (\%) \\
-    \hline
+    \midrule
     \multicolumn{8}{l}{Force error at the Transition1x transition states (meV/\AA{})} \\
     eSEN      & 173 & 25.1 & 2.1 & 152 & 21.9 & 1.9 & -- \\
     UMA-S     & 173 & 15.8 & 1.9 & 152 & 14.7 & 1.8 & -- \\
     UMA-M     & 173 & 10.9 & 2.2 & 152 & 9.3 & 1.9 & -- \\
     MACE-OMol & 173 & 23.4 & 2.3 & 152 & 20.2 & 2.0 & -- \\
-    \hline
+    \midrule
     \multicolumn{8}{l}{Force error at the located transition states (meV/\AA{})} \\
     eSEN      & 113 & 39.6 & 3.1 & 99 & 36.2 & 2.9 & -- \\
     UMA-S     & 114 & 37.2 & 3.9 & 102 & 34.8 & 3.7 & -- \\
     UMA-M     & 116 & 21.0 & 3.7 & 100 & 19.6 & 3.5 & -- \\
     MACE-OMol & 117 & 53.6 & 4.4 & 104 & 45.8 & 3.8 & -- \\
-    \hline
+    \midrule
     \multicolumn{8}{l}{Barrier error at the located transition states (meV)} \\
     eSEN      & 113 & 18.1 & 4.9 & 99 & 16.0 & 4.3 & 27/20 \\
     UMA-S     & 114 & 15.3 & 7.5 & 102 & 13.4 & 6.6 & 21/16 \\
     UMA-M     & 115 & 9.8 & 3.0 & 99 & 8.0 & 2.4 & 11/5 \\
     MACE-OMol & 117 & 30.9 & 6.4 & 104 & 27.2 & 5.7 & 38/33 \\
-    \hline
+    \bottomrule
   \end{tabular}
 \end{table}
 
-\paragraph{MACE-T1x.} MACE (ScaleShiftMACE, 2 interaction layers, 1024 channels, $L_\mathrm{max} = 3$, correlation order 3, cutoff 6.0\,\AA{}, 72.4 million parameters), trained from scratch on the Transition1x training split with the $\omega$B97X/6-31G(d) energies and forces as targets: Huber loss ($\delta = 0.01$), energy to force weight 1:100, AdamW (learning rate $10^{-3}$), 362 epochs of 100{,}000 randomly drawn structures each. Force RMSE on the Transition1x test split: 81\,meV/\AA{}. Evaluated against its own labels at the 9,502 Transition1x transition states of its training split: median force error 17.5\,meV/\AA{} at low multireference character (closed-shell, $N_\mathrm{FOD} < 0.2$, $n = 4{,}946$) and 40.7\,meV/\AA{} at $N_\mathrm{FOD} \geq 1$ ($n = 167$), ratio 2.33 [2.09--2.53]. Broken-symmetry against closed-shell at $0.4 \leq N_\mathrm{FOD} < 0.9$ (OMol25 spin class): 1.06 [1.01--1.14] (688 and 1,234 transition states).
+% Tables S7 to S9: results/discussion_checks.csv (pipeline/discussion_checks.py)
+\paragraph{The same reactions at both kinds of structures.} The located transition states cover only the 510 selected reactions, while the comparison at the Transition1x transition states in the main text uses all reactions. Table~\ref{tab:S7} repeats the comparison at the Transition1x transition states for exactly the reactions that form the low and the high group of each model at its located transition states. The factor is 1.7 to 2.1, close to the 1.9 to 2.3 for all reactions and below the 3.1 to 4.4 at the located transition states.
 
-\paragraph{HOMO--LUMO gap.} OMol25 gap at each of the 10,009 Transition1x transition states (smaller of $\alpha$ and $\beta$). Spearman rank correlation of the force error with the gap: $-0.37$ to $-0.38$ for the OMol25 models and $-0.36$ for MACE-T1x; with $N_\mathrm{FOD}$: 0.36 to 0.39. Gap and $N_\mathrm{FOD}$: $-0.81$. Partial rank correlations, each given the other: error and gap $-0.09$ to $-0.13$, error and $N_\mathrm{FOD}$ 0.13 to 0.18. The two cannot be separated.
+\begin{table}[htb]
+  \centering
+  \caption{Force error at the Transition1x transition states (meV/\AA{}) of the reactions whose located transition state is in the low group (closed-shell, $N_\mathrm{FOD} < 0.2$) or in the high group ($N_\mathrm{FOD} \geq 1$) of the model, with the ratio of the medians and its 95\,\% bootstrap confidence interval. Last column: ratio at the located transition states of the same reactions (main text).}
+  \label{tab:S7}
+  \begin{tabular}{lrrcccc}
+    \toprule
+    & \multicolumn{2}{c}{Reactions} & \multicolumn{3}{c}{Transition1x transition states} & Located \\
+    Model & low & high & median low & median high & High/low & High/low \\
+    \midrule
+    eSEN      & 128 & 113 & 12.1 & 25.1 & 2.07 [1.54--2.48] & 3.1 \\
+    UMA-S     & 132 & 114 & 8.8 & 15.2 & 1.72 [1.45--2.11] & 3.9 \\
+    UMA-M     & 130 & 116 & 5.7 & 11.2 & 1.96 [1.50--2.34] & 3.7 \\
+    MACE-OMol & 129 & 117 & 10.9 & 22.5 & 2.06 [1.70--2.48] & 4.4 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
-\paragraph{Consistency and roughness of the labels (pilot).} OMol25 labels of all Transition1x structures of 275 reactions with at least 200 structures (chosen by molecular formula, not at random; $N_\mathrm{FOD}$ at the transition state up to 1.15, 2 reactions above 1). For each structure, the nearest structure of the same reaction with an RMSD of 0.005--0.05\,\AA{}. Roughness: RMS force difference divided by RMSD, median per reaction. Switch: a pair whose energy difference disagrees with the work of the mean force by more than 20\,meV, or whose spin class differs. Switch rate and $N_\mathrm{FOD}$: 0.55; switch rate and share of broken-symmetry structures: 0.82. Force error of the OMol25 models and switch rate: 0.28--0.32, but 0.05--0.10 given $N_\mathrm{FOD}$, while error and $N_\mathrm{FOD}$ given the switch rate remain at 0.33--0.38. Roughness correlates with the force error (0.42--0.47) but not with $N_\mathrm{FOD}$ (0.04).
+\paragraph{Numerical agreement of the forces.} Table~\ref{tab:S8} compares our forces with the OMol25 labels at the Transition1x transition states where both calculations are on the same SCF solution, by $N_\mathrm{FOD}$. The difference stays far below the force errors of the models at every $N_\mathrm{FOD}$. Numerical noise in the labels therefore does not explain the growth of the errors.
+
+\begin{table}[htb]
+  \centering
+  \caption{Mean absolute difference between our force components and the OMol25 labels (meV/\AA{}) at the Transition1x transition states where the two energies agree within 1\,meV, by $N_\mathrm{FOD}$.}
+  \label{tab:S8}
+  \begin{tabular}{lrcc}
+    \toprule
+    $N_\mathrm{FOD}$ & $n$ & Median & 95th percentile \\
+    \midrule
+    $< 0.2$ & 5{,}224 & 0.07 & 0.17 \\
+    0.2--0.5 & 3{,}198 & 0.09 & 0.35 \\
+    0.5--1 & 1{,}379 & 0.12 & 0.97 \\
+    $\geq 1$ & 152 & 0.14 & 0.67 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{$\langle S^2\rangle$ at the located transition states.} Table~\ref{tab:S9} gives $\langle S^2\rangle$ of the DFT solution at the located transition states by $N_\mathrm{FOD}$, pooled over the four models. Between $N_\mathrm{FOD} = 1.0$ and 1.2, closed-shell, partly broken and fully broken solutions occur side by side. Above 1.2, almost all solutions have $\langle S^2\rangle$ close to 1.
+
+\begin{table}[htb]
+  \centering
+  \caption{$\langle S^2\rangle$ of the DFT solution at the located transition states by $N_\mathrm{FOD}$, pooled over the four models: median, 5th to 95th percentile, and the share (\%) of solutions that are closed-shell ($\langle S^2\rangle \leq 0.05$), partly broken ($0.05 < \langle S^2\rangle < 0.9$) and fully broken ($\langle S^2\rangle \geq 0.9$).}
+  \label{tab:S9}
+  \begin{tabular}{lrccrrr}
+    \toprule
+    $N_\mathrm{FOD}$ & $n$ & Median & 5th--95th & Closed & Partly & Fully \\
+    \midrule
+    $< 0.5$ & 717 & 0.00 & 0.00--0.54 & 89 & 11 & 0 \\
+    0.5--1.0 & 485 & 0.41 & 0.00--0.88 & 37 & 61 & 2 \\
+    1.0--1.2 & 121 & 0.75 & 0.00--0.94 & 12 & 67 & 21 \\
+    $\geq 1.2$ & 339 & 1.00 & 0.81--1.04 & 0 & 12 & 88 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{MACE-T1x.} The control model is a MACE model (ScaleShiftMACE, 2 interaction layers, 1024 channels, $L_\mathrm{max} = 3$, correlation order 3, cutoff 6.0\,\AA{}, 72.4 million parameters). It was trained from scratch on the Transition1x training split with the $\omega$B97X/6-31G(d) energies and forces as targets, with a Huber loss ($\delta = 0.01$), an energy to force weight of 1 to 100, AdamW (learning rate $10^{-3}$) and 362 epochs of 100{,}000 randomly drawn structures each. Its force RMSE on the Transition1x test split is 81\,meV/\AA{}. Against its own labels at the 9,502 Transition1x transition states of its training split, the median force error is 17.5\,meV/\AA{} at low multireference character (closed-shell, $N_\mathrm{FOD} < 0.2$, $n = 4{,}946$) and 40.7\,meV/\AA{} at $N_\mathrm{FOD} \geq 1$ ($n = 167$), a ratio of 2.33 [2.09--2.53]. The ratio between broken-symmetry and closed-shell transition states at $0.4 \leq N_\mathrm{FOD} < 0.9$ is 1.06 [1.01--1.14] (688 and 1,234 transition states, spin class from OMol25).
+
+\paragraph{HOMO--LUMO gap.} We take the HOMO--LUMO gap of OMol25 at each of the 10,009 Transition1x transition states, as the smaller of the $\alpha$ and $\beta$ gaps. The Spearman rank correlation of the force error with the gap is $-0.37$ to $-0.38$ for the OMol25 models and $-0.36$ for MACE-T1x. With $N_\mathrm{FOD}$ it is 0.36 to 0.39. Gap and $N_\mathrm{FOD}$ are strongly correlated ($-0.81$). The partial rank correlations, each given the other quantity, are $-0.09$ to $-0.13$ between error and gap and 0.13 to 0.18 between error and $N_\mathrm{FOD}$. The two quantities can therefore not be separated with these data.
+
+\paragraph{Consistency and roughness of the labels (pilot).} For 275 reactions with at least 200 structures, we compared the OMol25 labels of neighbouring Transition1x structures. The reactions were chosen by molecular formula and not at random. The $N_\mathrm{FOD}$ of their transition states reaches 1.15, and 2 reactions lie above 1. Each structure was paired with the nearest structure of the same reaction at an RMSD of 0.005--0.05\,\AA{}. We call the RMS force difference of a pair divided by its RMSD the roughness, and take the median per reaction. We call a pair a switch if its energy difference disagrees with the work of the mean force by more than 20\,meV, or if its spin class differs. The rate of switches correlates with $N_\mathrm{FOD}$ (0.55) and with the share of broken-symmetry structures (0.82). The force error of the OMol25 models correlates with the rate of switches (0.28--0.32), but only weakly once $N_\mathrm{FOD}$ is given (0.05--0.10), while the correlation of the error with $N_\mathrm{FOD}$ remains at 0.33--0.38 when the rate of switches is given. The roughness correlates with the force error (0.42--0.47) but not with $N_\mathrm{FOD}$ (0.04).

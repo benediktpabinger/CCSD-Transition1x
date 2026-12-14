@@ -1,11 +1,17 @@
-# JCIM paper drafts
+# JCIM paper
 
-Text agreed in the chat, parked here until it goes into Overleaf (ACS template, no preamble in these files).
+The section files are the source of the text. `build.py` assembles them into two complete documents for Overleaf.
 
-- `methods.tex`: Section 2 (2.1 Computational Details to 2.5 Evaluation at the Located Transition States)
-- `results.tex`: Section 3 (3.1 to 3.3)
-- `discussion.tex`: Section 4, one paragraph so far
-- `si.tex`: Supporting Information S1 to S6
+- `abstract.tex`, `introduction.tex`, `methods.tex`, `results.tex`, `discussion.tex`, `conclusion.tex`: main text
+- `si.tex`: Supporting Information, Sections S1 to S6, Tables S1 to S9
+- `references.bib`: bibliography of both documents (entries marked CHECK need a name or title from the PDF)
+- `build.py`: writes `manuscript.tex` and `supporting_information.tex` (preamble, title, the closing sections,
+  bibliography). Do not edit these two by hand; change the section files and run `python docs/paper_jcim/build.py`.
+  With `--local DIR` it also writes copies that compile with the TeX Live of the cluster (natbib instead of biblatex).
 
-Each block names its results file in a comment. Open points are marked `% TODO`.
-State, the list of scripts and results files the paper uses, and next steps: `docs/handover_2026-12-07.md`.
+Overleaf needs `manuscript.tex`, `supporting_information.tex`, `references.bib` and the figures `Reactions.png`,
+`v6_t1x_forces.pdf`, `v6_forces.pdf`, `v6_barriers.pdf` (the last three are in `figures/paper/`).
+
+Numbers: `python pipeline/check_paper_jcim.py` checks the main text and SI Tables S5 to S9 against `results/`
+(0 Beanstandungen). The three checks cited from the Discussion come from `pipeline/discussion_checks.py`.
+Each block of text names its results file in a comment. Open points are marked `% TODO`.
