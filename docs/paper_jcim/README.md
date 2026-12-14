@@ -4,7 +4,7 @@ The section files are the source of the text. `build.py` assembles them into two
 
 - `abstract.tex`, `introduction.tex`, `methods.tex`, `results.tex`, `discussion.tex`, `conclusion.tex`: main text
 - `si.tex`: Supporting Information, Sections S1 to S6, Tables S1 to S9
-- `references.bib`: bibliography of both documents (entries marked CHECK need a name or title from the PDF)
+- `references.bib`: bibliography of both documents
 - `build.py`: writes `manuscript.tex` and `supporting_information.tex` (preamble, title, the closing sections,
   bibliography). Do not edit these two by hand; change the section files and run `python docs/paper_jcim/build.py`.
   With `--local DIR` it also writes copies that compile with the TeX Live of the cluster (natbib instead of biblatex).
