@@ -5,7 +5,7 @@
                                                TeX Live of the cluster (natbib + BibTeX instead of biblatex)
 
 The two output files are complete documents for Overleaf (pdfLaTeX, bibliography with Biber). The bibliography (references.bib) is embedded in each. They need
-the figures Reactions.png, v6_t1x_forces.pdf, v6_forces.pdf, v6_barriers.pdf in the same folder.
+the figures Reactions.png, v6_t1x_forces.pdf, v6_forces.pdf, v6_barriers.pdf, toc_v8.pdf in the same folder.
 The section files (abstract, introduction, methods, results, discussion, conclusion, si) stay the source of the text;
 do not edit the two output files by hand.
 """
@@ -74,10 +74,9 @@ The authors declare no competing financial interest.
 TOC = r'''
 \newpage
 \section*{For Table of Contents Only}
-% TODO graphic, 3.25 in x 1.75 in. figures/paper/toc_final.png shows the old story (share of intended transition
-% states) and does not fit this manuscript.
+% figures/paper/toc_v8.pdf (pipeline/plot_toc_v8.py), 3.25 in x 1.75 in, a schematic
 \begin{center}
-\fbox{\parbox[c][1.75in][c]{3.25in}{\centering TOC graphic}}
+\includegraphics[width=3.25in]{toc_v8.pdf}
 \end{center}
 '''
 
