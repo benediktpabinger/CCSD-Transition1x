@@ -16,12 +16,12 @@ In contrast, OMol25 did not run a stability analysis when computing its labels. 
 
 % 2.1 Computational Details -- spin class
 \paragraph{Spin class.}
-The spin class is read from the stability analysis. A structure is \emph{broken-symmetry} if its final UKS solution has $\langle S^2\rangle > 0.05$, and \emph{closed-shell} otherwise.
+We assign the spin class from the final UKS solution. A structure is \emph{broken-symmetry} if this solution has $\langle S^2\rangle > 0.05$, and \emph{closed-shell} otherwise.
 
 % 2.1 Computational Details -- multireference character
 % Numbers: results/fod_ts_all.csv (10,073), results/fod_model_ts.csv (1,662)
 \paragraph{Multireference character.}
-As a measure of multireference character, we use the fractional occupation number weighted electron density, $N_\mathrm{FOD}$\cite{grimme2015fod}. It counts the electrons in fractionally occupied orbitals of a finite-temperature DFT calculation. Values near zero mean that a single determinant describes the structure well; values around 1 and above indicate strong static correlation. We compute $N_\mathrm{FOD}$ with PBE/def2-SVP at $T_\mathrm{el} = 5000$\,K in PySCF 2.12.1\cite{pyscf}.
+As a measure of multireference character, we use the fractional occupation number weighted electron density, $N_\mathrm{FOD}$\cite{grimme2015fod}. It counts the electrons in fractionally occupied orbitals of a finite-temperature DFT calculation. Values near zero mean that a single determinant describes the structure well, and larger values indicate stronger static correlation. We compute $N_\mathrm{FOD}$ with PBE/def2-SVP at $T_\mathrm{el} = 5000$\,K in PySCF 2.12.1\cite{pyscf}.
 
 % 2.1 Computational Details -- models
 % Marks et al. used UMA-S 1.1, UMA-M 1.1, eSEN-S, MACE-OMol25 (marks.txt l. 285-297).
@@ -29,10 +29,10 @@ As a measure of multireference character, we use the fractional occupation numbe
 \paragraph{Models.}
 We test four machine-learned interatomic potentials trained on OMol25: eSEN-sm-conserving\cite{fu2025esen}, UMA-S 1.2 and UMA-M 1.1\cite{wood2025uma}, and MACE-OMol-0 (extra large)\cite{batatia2025maceomol}. All four are trained to reproduce $\omega$B97M-V/def2-TZVPD energies and forces. Marks et al.\ benchmarked the same four models, with UMA-S 1.1 in place of UMA-S 1.2.\cite{marks2026fsm} Kendall and Z\'ador\cite{kendall2026uma} and Wu et al.\cite{wu2026parc} tested earlier versions of UMA-S. eSEN and MACE-OMol are trained on OMol25 alone. The two UMA models are also trained on datasets of materials, surfaces and molecular crystals, and UMA-M is the larger of the two. eSEN and the UMA models run in single precision, the fairchem default, and MACE-OMol in double precision.
 
-Every structure is given to the models as a neutral singlet (charge 0, spin multiplicity 1). The models have no input that distinguishes a closed-shell from a broken-symmetry solution; what they predict for a broken-symmetry reaction follows from the labels they were trained on.
+Every structure is given to the models as a neutral singlet (charge 0, spin multiplicity 1). The models have no input that distinguishes a closed-shell from a broken-symmetry solution. What they predict for a broken-symmetry reaction follows from the labels they were trained on.
 
 \paragraph{Control model.}
-Some OMol25 labels of the Transition1x transition states are not on the lowest SCF solution (Section~\ref{sec:labelcheck}), so this part of the training data is not fully consistent. To test whether this causes the errors we report, we use one further model whose labels are all on the same kind of solution: a MACE model\cite{batatia2022mace} that we trained from scratch on the Transition1x training split, with the restricted $\omega$B97X/6-31G(d) labels of that dataset (MACE-T1x; settings in SI, Section~S6). It is not one of the four models tested; it appears only in Section~\ref{sec:control}.
+Some OMol25 labels of the Transition1x transition states are not on the lowest SCF solution (Section~\ref{sec:labelcheck}), so this part of the training data is not fully consistent. To test whether this causes the errors we report, we use one further model whose labels are all on the same kind of solution. This is a MACE model\cite{batatia2022mace} that we trained from scratch on the Transition1x training split, with the restricted $\omega$B97X/6-31G(d) labels of that dataset (MACE-T1x, settings in SI, Section~S6). It is not one of the four models tested and appears only in Section~\ref{sec:control}.
 
 % 2.2 Reactions
 % Numbers: fod_ts_all.csv (10,073; shares >= 0.5 / >= 1), label_all.csv (9,993 ok, 9,968 same class),
@@ -44,7 +44,7 @@ Some OMol25 labels of the Transition1x transition states are not on the lowest S
 
 We draw reactions from Transition1x,\cite{schreiner2022transition1x} a dataset of 10,073 gas-phase reactions of molecules containing C, H, N and O. Transition1x was generated with nudged elastic band calculations at the $\omega$B97X/6-31G(d) level, finished with a climbing image, and stores the structures of all band iterations, about 9.6 million in total. For each reaction, it also provides the reactant, the product and the converged transition state (the climbing image), which we call the Transition1x transition state. OMol25\cite{omol25} recomputed the Transition1x structures at $\omega$B97M-V/def2-TZVPD. They are one part of its training data, which contains more than 100 million structures, among them other reaction datasets, radicals and metal complexes. The four models were therefore not trained on Transition1x alone. We use it as a test bed.
 
-Most Transition1x transition states have low multireference character (Figure~\ref{fgr:landscape}): 16\,\% have $N_\mathrm{FOD} \geq 0.5$ and 2\,\% have $N_\mathrm{FOD} \geq 1$, and broken symmetry becomes common only at high $N_\mathrm{FOD}$. A random sample would therefore contain few of the reactions we are interested in.
+Most Transition1x transition states have low multireference character (Figure~\ref{fgr:landscape}). Of these, 16\,\% have $N_\mathrm{FOD} \geq 0.5$ and 2\,\% have $N_\mathrm{FOD} \geq 1$, and broken symmetry becomes common only at high $N_\mathrm{FOD}$. A random sample would therefore contain few of the reactions we are interested in.
 
 \begin{figure}
   \includegraphics[width=0.8\textwidth]{Reactions.png}
@@ -84,9 +84,9 @@ where $N$ is the number of atoms. $N_\mathrm{FOD}$ is computed at the same struc
 % 2.4 Transition-state search. Settings: pipeline/fsm_search.py
 \subsection{Transition-State Search}
 \label{sec:search}
-In practice, a model is used to locate a transition state, and the result depends on how accurate the model is at the structure it finds. We therefore let each model search for the transition state itself, with the workflow that Marks et al.\cite{marks2026fsm} found reliable for these models: the freezing string method\cite{behn2011fsm} builds a path between reactant and product and gives a guess for the transition state, which Sella\cite{hermes2022sella} then refines to a first-order saddle point on the model surface. Reactant and product are the Transition1x structures, first relaxed on each model (BFGS, 0.05\,eV/\AA); the search does not use the Transition1x path or transition state. Settings are given in SI Section~S3.
+In practice, a model is used to locate a transition state, and the result depends on how accurate the model is at the structure it finds. We therefore let each model search for the transition state itself, with the workflow that Marks et al.\cite{marks2026fsm} found reliable for these models. The freezing string method\cite{behn2011fsm} builds a path between reactant and product and gives a guess for the transition state, which Sella\cite{hermes2022sella} then refines to a first-order saddle point on the model surface. Reactant and product are the Transition1x structures, first relaxed on each model (BFGS, 0.05\,eV/\AA). The search does not use the Transition1x path or transition state. Settings are given in SI Section~S3.
 
-We call the converged structure the located transition state. Of the 2,040 searches (510 reactions, four models), 1,672 located a transition state. Almost all failures occurred while the freezing string was built and depended on the reaction, not on the model (SI, Section~S4). A located transition state need not connect the intended reactant and product; it can, for example, lead to an intermediate. We check this by displacing it along its imaginary mode and relaxing both sides on the model, and give the outcome in the SI (Section~S4). We do not use the check as a filter. Every located transition state enters the error analysis in Section~\ref{sec:errors} and Section~\ref{sec:results}, because the model can be compared with DFT at any structure it identifies as a transition state.
+We call the converged structure the located transition state. Of the 2,040 searches (510 reactions, four models), 1,672 located a transition state. Almost all failures occurred while the freezing string was built and depended on the reaction, not on the model (SI, Section~S4). A located transition state need not connect the intended reactant and product. It can, for example, lead to an intermediate. We check this by displacing it along its imaginary mode and relaxing both sides on the model, and give the outcome in the SI (Section~S4). We do not use the check as a filter. Every located transition state enters the error analysis in Section~\ref{sec:errors} and Section~\ref{sec:results}, because the model can be compared with DFT at any structure it identifies as a transition state.
 % TODO bib keys behn2011fsm, hermes2022sella (from memory, verify)
 
 % 2.5 Evaluation at the located transition states
@@ -96,7 +96,7 @@ We call the converged structure the located transition state. Of the 2,040 searc
 \label{sec:errors}
 At every located transition state we compute the DFT reference, $N_\mathrm{FOD}$ and the spin class as described in Section~\ref{sec:dft}, so that the error and the multireference character are measured at the same structure.
 
-We use two error measures: the force error of Section~\ref{sec:evalt1x}, now against our DFT reference, and the \emph{barrier error}, the difference between the model and the DFT barrier,
+We use two error measures. The first is the force error of Section~\ref{sec:evalt1x}, now against our DFT reference. The second is the \emph{barrier error}, the difference between the model and the DFT barrier,
 \begin{equation}
   \Delta\Delta E^\ddagger = \Delta E^\ddagger_\mathrm{model} - \Delta E^\ddagger_\mathrm{DFT}, \qquad \Delta E^\ddagger = E(\mathrm{TS}) - E(\mathrm{R}),
 \end{equation}
