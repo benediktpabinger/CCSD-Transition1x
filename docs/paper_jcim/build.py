@@ -133,23 +133,16 @@ def check(text, name):
         sys.exit('%s: undefined %s' % (name, sorted(set(bad))))
 
 
-BIBFILE = ('\n% The bibliography is embedded here, after the text, so that this file is all Overleaf needs besides the\n'
-           '% figures. LaTeX writes references.bib from this block on every run.\n'
+BIBFILE = ('% The bibliography is embedded so that this file is all Overleaf needs besides the figures.\n'
            '\\begin{filecontents}[overwrite]{references.bib}\n' + open(os.path.join(HERE, 'references.bib')).read()
-           + '\\end{filecontents}\n\n\\end{document}\n')
-
-
-def embed(text):
-    """Put the bibliography block at the end of the file, just before \\end{document}."""
-    assert text.rstrip().endswith('\\end{document}')
-    return text.rstrip()[:-len('\\end{document}')] + BIBFILE
+           + '\\end{filecontents}\n\n')
 
 for name, fn in (('manuscript.tex', manuscript), ('supporting_information.tex', si)):
     text = fn(False)
     check(text, name)
-    text = embed(text)
+    text = BIBFILE + text
     open(os.path.join(HERE, name), 'w', newline='').write(text)
     if '--local' in sys.argv:
         out = sys.argv[sys.argv.index('--local') + 1]
-        open(os.path.join(out, name), 'w', newline='').write(embed(fn(True)))
+        open(os.path.join(out, name), 'w', newline='').write(BIBFILE + fn(True))
 print('written manuscript.tex, supporting_information.tex')
