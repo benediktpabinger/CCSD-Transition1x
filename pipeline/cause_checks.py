@@ -31,7 +31,7 @@ out = []
 
 
 def add(check, model, quantity, value, lo='', hi='', n=''):
-    out.append(dict(check=check, model=model, quantity=quantity, value=round(float(value), 3),
+    out.append(dict(check=check, model=model, quantity=quantity, value=round(float(value), 5),
                     lo='' if lo == '' else round(float(lo), 3), hi='' if hi == '' else round(float(hi), 3), n=n))
 
 

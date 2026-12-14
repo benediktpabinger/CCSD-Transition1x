@@ -1,7 +1,8 @@
 """Check the numbers of the JCIM manuscript (docs/paper_jcim) against the results files.
 
-Covers the abstract, Results 3.1-3.5, the Discussion and Conclusion ranges, main-text Tables 2 and 3 and SI Tables
-S5-S9. Not covered yet: Methods counts (reactions, searches), SI Sections S1-S4 and the correlations of Section S6.
+Covers the abstract, the counts in Methods, Results 3.1-3.5, the Discussion and Conclusion ranges, main-text Tables 1 to 3
+and the Supporting Information (Sections S1, S2, S4, S6, Tables S1, S2, S4-S9). Not covered: the settings of the search
+(SI Section S3, Table S3) and of MACE-T1x, which are settings and not results.
 Exits with 1 and lists every number that is missing from the text.
 
     python pipeline/check_paper_jcim.py        (from the repository root)
@@ -139,6 +140,151 @@ for r in rows('label_robustness.csv'):
     if r['set'] == 'without40':
         want(si, '& %s & %.1f & %.1f' % (r['n_high'], float(r['median_high']), float(r['ratio'])),
              'Table S6 %s %s %s' % (r['where'], r['model'], r['quantity']))
+
+# --- Methods: counts
+import collections
+import statistics as st
+
+met = text('methods.tex')
+fodr = rows('fod_ts_all.csv')
+lab = rows('label_all.csv')
+ok = [r for r in lab if r['status'] == 'ok']
+nfod = {r['rxn']: float(r['nfod']) for r in fodr}
+xs = [nfod[r['rxn']] for r in lab]
+
+
+def c(n):
+    return '{:,}'.format(int(n))
+
+
+want(met, 'a dataset of %s gas-phase reactions' % c(len(fodr)), 'Methods reactions')
+want(met, 'We recompute all %s transition states' % c(len(lab)), 'Methods TS')
+want(met, 'Multireference character of %s Transition1x' % c(len(lab)), 'Figure 1 caption')
+want(met, 'Only %d\\,\\%% have $N_\\mathrm{FOD} \\geq 0.5$ and %d\\,\\%% have' % (
+    round(100 * sum(x >= 0.5 for x in xs) / len(xs)), round(100 * sum(x >= 1 for x in xs) / len(xs))), 'Methods shares')
+want(met, 'at %s of the %s transition states' % (c(sum(r['class_omol'] == r['class_ours'] for r in ok)), c(len(ok))), 'Methods class agreement')
+cand = {}
+for n in ('s2pos', 'cshigh', 'twins', 'base'):
+    for r in rows('stab_%s_orca6.csv' % n):
+        cand[r['rxn']] = r['group_ours']
+want(met, 'the spin class for %s candidate reactions' % c(len(cand)), 'Methods candidates')
+sel = rows('d24_set.csv') + rows('d29_set.csv')
+for g, name in (('baseline', 'Baseline'), ('bs', 'Broken-symmetry'), ('closed', 'Closed-shell twins'), ('high', 'High multireference')):
+    v = [float(r['nfod']) for r in sel if r['group'] == g]
+    want(met, '%s & %d &' % (name, len(v)), 'Table 1 n ' + g)
+    want(met, '& %.2f--%.2f &' % (min(v), max(v)), 'Table 1 range ' + g)
+want(met, 'Total & %d &' % len(sel), 'Table 1 total')
+found = {r['rxn'] for r in lab}
+mt = [r for r in rows('mace_t1x_ts_errors.csv') if r['split'] == 'train' and r['rxn'] in found]
+want(met, 'at the %s Transition1x transition states of its training split' % c(len(mt)), 'Methods control n')
+so = rows('search_outcomes.csv')
+conv = [r for r in so if r['converged'] == '1']
+want(met, 'Of the %s searches (510 reactions, four models), %s located' % (c(len(so)), c(len(conv))), 'Methods searches')
+
+# --- SI Section S1
+g = rows('orca6_gate.csv')
+med = lambda k: st.median(abs(float(r[k])) for r in g)
+mx = lambda k: max(abs(float(r[k])) for r in g)
+want(si, 'We recomputed %d Transition1x' % len(g), 'S1 n')
+want(si, '(%d closed-shell, %d broken-symmetry)' % (sum(r['group_omol'] == 'closed' for r in g), sum(r['group_omol'] == 'bs' for r in g)), 'S1 classes')
+want(si, 'ORCA 6.0.1 vs OMol25 & %.3f & %.3f & %.4f & %.3f' % (med('dE6omol_mev'), mx('dE6omol_mev'), med('dF6omol'), mx('dF6omol')), 'Table S1 row 1')
+want(si, 'ORCA 6.0.1 vs ORCA 5.0.4 & %.4f & %.3f & %.4f & %.3f' % (med('dE65_mev'), mx('dE65_mev'), med('dF65'), mx('dF65')), 'Table S1 row 2')
+of = rows('orca_failures.csv')
+cnt = collections.Counter((r['set'], r['outcome']) for r in of)
+want(si, 'Of 17 test calculations that ran to the end, 9 aborted', 'S1 ORCA 6.0.0')
+if (cnt[('orca600', 'aborted')], cnt[('orca600', 'aborted')] + cnt[('orca600', 'normal')]) != (9, 17):
+    bad.append('S1 ORCA 6.0.0: file says %s' % dict(cnt))
+want(si, 'Of the %s calculations, %s finished. In %d, the iterative solver' % (c(len(lab)), c(len(ok)), cnt[('label_all', 'stab_diverged')]), 'S1 failures')
+want(si, 'In %d, the stability analysis found a slightly negative eigenvalue' % cnt[('label_all', 'restart_same')], 'S1 restart')
+want(si, 'In %d, the first SCF did not converge' % cnt[('label_all', 'scf_failed')], 'S1 scf')
+ev = [float(r['eigenvalue']) for r in of if r['outcome'] == 'restart_same']
+want(si, '($-%.5f$ to $-%.4f$\\,E$_\\mathrm{h}$)' % (-max(ev), -min(ev)), 'S1 eigenvalues')
+fx = [float(r['nfod']) for r in of if r['set'] == 'label_all']
+want(si, 'have $N_\\mathrm{FOD}$ between %.2f and %.2f' % (min(fx), max(fx)), 'S1 failed N_FOD')
+agree = [r for r in ok if abs(float(r['d_e_mev'])) <= 1]
+want(si, 'At the %s transition states where the energy agrees' % c(len(agree)), 'S1 agree')
+want(si, 'is %.5f\\,eV/\\AA{} in the median' % st.median(float(r['f_mae']) for r in agree), 'S1 f_mae')
+want(si, 'single force component is %.2f\\,eV/\\AA{}' % max(float(r['f_max']) for r in agree), 'S1 f_max')
+big = [float(r['s2_omol']) for r in agree if float(r['f_max']) > 0.02]
+want(si, 'The %d transition states with a difference above 0.02' % len(big), 'S1 n above 0.02')
+want(si, '(%.3f--%.2f)' % (min(big), max(big)), 'S1 s2 range')
+low = [r for r in ok if float(r['d_e_mev']) < -1]
+want(res, 'For the other %d, the stability analysis finds a lower SCF solution, by %.0f\\,meV' % (
+    len(low), -st.median(float(r['d_e_mev']) for r in low)), '3.4 lower solutions')
+if any(float(r['d_e_mev']) > 1 for r in ok):
+    bad.append('3.4: an energy of ours is above the OMol25 label')
+
+# --- SI Section S2
+allsel = set()
+for n, lab_ in (('s2pos', 'All reactions with $\\langle S^2\\rangle > 0.001$'), ('cshigh', '$N_\\mathrm{FOD} > 0.5$'),
+                ('twins', 'of nearest $N_\\mathrm{FOD}$'), ('base', '$N_\\mathrm{FOD} < 0.2$')):
+    a, b = rows(n + '_selection.csv'), rows('stab_%s_orca6.csv' % n)
+    allsel |= {r['rxn'] for r in a}
+    want(si, '%s & %s & %s \\\\' % (lab_, c(len(a)), c(len(b))), 'Table S2 ' + n)
+want(si, 'so %s reactions were selected, and the calculation finished for %s of them' % (c(len(allsel)), c(len(cand))), 'S2 union')
+want(si, 'Of these, %s are broken-symmetry and %s closed-shell' % (c(sum(v == 'bs' for v in cand.values())),
+                                                                 c(sum(v == 'closed' for v in cand.values()))), 'S2 classes')
+bins = collections.Counter(r['bin'] for r in sel if r['group'] == 'bs')
+want(si, '%d with 1--10\\,meV, %d with 10--43\\,meV, %d with 43--300\\,meV and %d above 300\\,meV' % (
+    bins['1-10'], bins['10-43'], bins['43-300'], bins['>300']), 'S2 depth bins')
+nf = {r['rxn']: float(r['nfod']) for r in sel}
+dd = [abs(nf[r['rxn']] - nf[r['partner']]) for r in sel if r['group'] == 'bs']
+want(si, 'differs by %.4f in the median and by %.3f at most' % (st.median(dd), max(dd)), 'S2 twin distance')
+bs1 = [r for r, v in cand.items() if v == 'bs' and nfod[r] >= 1]
+bsg = {r['rxn'] for r in sel if r['group'] == 'bs'}
+want(si, 'Of the %d broken-symmetry candidates with $N_\\mathrm{FOD} \\geq 1$, only %d are in the broken-symmetry group, and none has $N_\\mathrm{FOD}$ above %.2f' % (
+    len(bs1), sum(r in bsg for r in bs1), max(nf[r] for r in bsg)), 'S2 high group')
+
+# --- SI Section S4
+fail = [r for r in so if r['converged'] == '0']
+string = [r for r in fail if r['status'] == 'fsm_error']
+per = collections.Counter(r['rxn'] for r in string)
+want(si, 'Of the %d failures, %d occurred while the freezing string was built' % (len(fail), len(string)), 'S4 failures')
+want(si, 'These failures come from %d reactions, %d of which fail on all four models' % (len(per), sum(v == 4 for v in per.values())), 'S4 reactions')
+ng = lambda grp: (sum(r['group'] == grp for r in fail), sum(r['group'] == grp for r in so))
+want(si, '(%d of %d searches, against %d of %d for the baseline, %d of %d for the closed-shell twins and %d of %d for the broken-symmetry group)' % (
+    ng('high') + ng('baseline') + ng('closed') + ng('bs')), 'S4 failures by group')
+nF, nB = len(rows('d37_forces.csv')), len(rows('d40_barriers.csv'))
+want(si, 'For %d of these, the DFT gradient calculation did not finish, leaving %s located' % (len(conv) - nF, c(nF)), 'S4 forces')
+want(si, 'For %d more, the DFT gradient at the reactant is missing, leaving %s barriers' % (nF - nB, c(nB)), 'S4 barriers')
+order = ('route', 'one_end', 'same_end', 'elsewhere', 'no_mode', 'multi', 'unconverged')
+share = {}
+for grp, name in (('baseline', 'Baseline'), ('closed', 'Closed-shell twins'), ('bs', 'Broken-symmetry'), ('high', 'High multireference')):
+    q = [r for r in conv if r['group'] == grp]
+    k = collections.Counter(r['cls'] for r in q)
+    share[grp] = round(100 * k['route'] / len(q))
+    want(si, '%s & %d & %s \\\\' % (name, len(q), ' & '.join('%d' % round(100 * k[o] / len(q)) for o in order)), 'Table S4 ' + grp)
+want(dis, 'falls from %d\\,\\%% in the baseline group to %d\\,\\%% in the high-multireference group' % (share['baseline'], share['high']),
+     'Limitations intended share')
+
+# --- SI Section S6: correlations
+cc2 = collections.defaultdict(dict)
+for r in rows('cause_checks.csv'):
+    cc2[r['quantity']][r['model']] = float(r['value'])
+om = lambda q: [cc2[q][m] for m in M]
+
+
+def span(v, sep=' to ', fmt='%.2f'):
+    a, b = sorted(v, key=abs)[0], sorted(v, key=abs)[-1]
+    return (fmt % a + sep + fmt % b).replace('-', '$-$' if sep == ' to ' else '-')
+
+
+want(si, 'with the gap is $-%.2f$ to $-%.2f$ for the OMol25 models and $-%.2f$ for MACE-T1x' % (
+    min(map(abs, om('rho_err_gap'))), max(map(abs, om('rho_err_gap'))), abs(cc2['rho_err_gap']['mace-t1x'])), 'S6 gap')
+allm = lambda q: om(q) + [cc2[q]['mace-t1x']]
+want(si, 'With $N_\\mathrm{FOD}$ it is %.2f to %.2f' % (min(allm('rho_err_nfod')), max(allm('rho_err_nfod'))), 'S6 nfod')
+want(si, 'strongly correlated ($-%.2f$)' % abs(cc2['rho_gap_nfod']['esen']), 'S6 gap-nfod')
+want(si, 'are $-%.2f$ to $-%.2f$ between error and gap and %.2f to %.2f between error and $N_\\mathrm{FOD}$' % (
+    min(map(abs, allm('partial_err_gap_given_nfod'))), max(map(abs, allm('partial_err_gap_given_nfod'))),
+    min(allm('partial_err_nfod_given_gap')), max(allm('partial_err_nfod_given_gap'))), 'S6 partial')
+lb = cc2
+want(si, 'correlates with $N_\\mathrm{FOD}$ (%.2f) and with the share of broken-symmetry structures (%.2f)' % (
+    lb['rho_jump_nfod']['labels'], lb['rho_jump_fracbs']['labels']), 'S6 switches')
+want(si, 'rate of switches (%.2f--%.2f), but only weakly once $N_\\mathrm{FOD}$ is given (%.2f--%.2f)' % (
+    min(om('rho_err_jump')), max(om('rho_err_jump')), min(om('partial_err_jump_given_nfod')), max(om('partial_err_jump_given_nfod'))), 'S6 switch error')
+want(si, 'remains at %.2f--%.2f when' % (min(om('partial_err_nfod_given_jump')), max(om('partial_err_nfod_given_jump'))), 'S6 nfod given switch')
+want(si, 'correlates with the force error (%.2f--%.2f) but not with $N_\\mathrm{FOD}$ (%.2f)' % (
+    min(om('rho_err_roughness')), max(om('rho_err_roughness')), lb['rho_roughness_nfod']['labels']), 'S6 roughness')
 
 print('%d Beanstandungen' % len(bad))
 for b in bad:

@@ -12,6 +12,6 @@ The section files are the source of the text. `build.py` assembles them into two
 Overleaf needs `manuscript.tex` and `supporting_information.tex` (each has the bibliography embedded) and the figures `Reactions.png`,
 `v6_t1x_forces.pdf`, `v6_forces.pdf`, `v6_barriers.pdf`, `toc_v8.pdf` (the last four are in `figures/paper/`).
 
-Numbers: `python pipeline/check_paper_jcim.py` checks the main text and SI Tables S5 to S9 against `results/`
+Numbers: `python pipeline/check_paper_jcim.py` checks the main text and the SI (all but the settings in S3) against `results/`
 (0 Beanstandungen). The three checks cited from the Discussion come from `pipeline/discussion_checks.py`.
 Each block of text names its results file in a comment. Open points are marked `% TODO`.
