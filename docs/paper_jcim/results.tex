@@ -93,11 +93,15 @@ We compare the two spin classes in the same way as for the forces (Table~\ref{tb
 %   located_ts force: n_removed_high 14, 12, 16, 13; median_high 36.2, 34.8, 19.6, 45.8; ratio 2.85, 3.67, 3.49, 3.78
 %   located_ts barrier: median_high 16.0, 13.4, 8.0, 27.2; ratio 4.31, 6.56, 2.42, 5.69; share_43_high 20.2, 15.7, 5.1, 32.7
 % TODO checker
-\subsection{The OMol25 Labels as a Possible Cause}
+\subsection{Quality of the OMol25 Labels}
 \label{sec:labelcheck}
-One possible cause of the rise is wrong training labels. OMol25 did not run a stability analysis (Section~\ref{sec:dft}), so a label can be on an SCF solution that is not the lowest. To test this, we recomputed all 10{,}009 Transition1x transition states with the protocol of Section~\ref{sec:dft}. For 16 of them, our calculation did not finish (SI, Section~S1), and none of these has $N_\mathrm{FOD} \geq 1$. For 9{,}953 of the remaining 9{,}993, the energy agrees with the OMol25 label to within 1\,meV. For the other 40, the stability analysis finds an SCF solution lower in energy than the one in OMol25, by 121\,meV in the median. Our energy is never above the OMol25 label. In total, 25 transition states change from closed-shell to broken-symmetry, and none in the other direction.
-
-These 40 transition states are concentrated at high multireference character (Table~\ref{tbl:labels}). Their share rises from below 0.1\,\% at $N_\mathrm{FOD} < 0.5$ to 12\,\% at $N_\mathrm{FOD} \geq 1$. The OMol25 labels are therefore on the lowest solution we find for almost all transition states, but not for 12\,\% of those with $N_\mathrm{FOD} \geq 1$.
+% Label check. Numbers: results/label_all.csv (pipeline/label_all_collect.py), N_FOD from results/fod_ts_all.csv.
+% 10,009 TS, 9,993 ok; |d_e_mev| <= 1 for 9,953; d_e_mev < -1 for 40 (median 121 meV), > 1 for 0;
+% class_omol cs -> class_ours bs 25 (23 of them among the 40), bs -> cs 0. The 16 unfinished runs: SI S1, none at N_FOD >= 1.
+% Without the 40: results/label_robustness.csv (pipeline/label_robustness.py), set == without40; t1x_ts ratio 1.79--1.96
+% against 1.92--2.27; located TS and barriers in SI Table S5.
+% TODO checker. TODO rxn9718: 2.3 eV lower, <S^2> 1.0 -> 2.0, check by hand before quoting a maximum
+The force and barrier errors of all four models rise with $N_\mathrm{FOD}$ (Sections~\ref{sec:t1xforces}--\ref{sec:barriers}). One possible cause is that some training labels are not on the lowest SCF solution. OMol25 did not run a stability analysis (Section~\ref{sec:dft}), so it could not detect such cases. We therefore recomputed all 10{,}009 Transition1x transition states with the protocol of Section~\ref{sec:dft}. Of the 9{,}993 calculations that finished, 9{,}953 agree with the OMol25 label to within 1\,meV in energy. For the other 40, the stability analysis finds a lower SCF solution, by 121\,meV in the median. Our energy is never above the OMol25 label. The 40 transition states are concentrated at high multireference character (Table~\ref{tbl:labels}). Their share rises from below 0.1\,\% at $N_\mathrm{FOD} < 0.5$ to 12\,\% at $N_\mathrm{FOD} \geq 1$.
 
 \begin{table}
   \caption{Label check at the Transition1x transition states by $N_\mathrm{FOD}$. Checked: transition states for which our calculation finished. Lower: those for which the stability analysis finds an SCF solution more than 1\,meV below the OMol25 label.}
@@ -116,9 +120,7 @@ These 40 transition states are concentrated at high multireference character (Ta
   \end{tabular}
 \end{table}
 
-Without the affected reactions, the errors of the models are only slightly lower. At the Transition1x transition states, the force error at $N_\mathrm{FOD} \geq 1$ is 1.8 to 2.0 times the value at low multireference character without the 21 affected transition states, against 1.9 to 2.3 times with them. At the located transition states, 12 to 16 structures per model at $N_\mathrm{FOD} \geq 1$ belong to the 40 affected reactions. Without them, the median force error at $N_\mathrm{FOD} \geq 1$ is 20--46\,meV/\AA{}, 2.9 to 3.8 times the value at low multireference character, against 3.1 to 4.4 times with them. The median barrier error is 8--27\,meV, 2.4 to 6.6 times the value at low multireference character, against 3.0 to 7.5 times with them. The share of barriers outside chemical accuracy is 5\,\% (UMA-M), 16\,\% (UMA-S), 20\,\% (eSEN) and 33\,\% (MACE-OMol), against 11, 21, 27 and 38\,\% with them.
-
-This does not rule the labels out. A model trained on inconsistent labels may also be less accurate at similar structures whose labels are correct. We therefore test a model whose labels are all on the same kind of solution.
+At the Transition1x transition states, the models are compared with these labels. To make sure that the larger errors there do not come from the 40 labels alone, we repeat the analysis of Section~\ref{sec:t1xforces} without them. The factor between high and low multireference character falls only from 1.9--2.3 to 1.8--2.0. Leaving out the 40 reactions also changes little at the located transition states (SI, Table~S5). These labels therefore do not explain the rise directly. They could still contribute indirectly, because a model trained on inconsistent labels may also be less accurate at similar structures whose labels are on the lowest solution. We test this with a control model.
 
 \subsection{Control Model}
 \label{sec:control}
