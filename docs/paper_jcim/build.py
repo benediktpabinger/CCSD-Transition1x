@@ -16,15 +16,15 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 TITLE = r'Errors of Machine-Learned Interatomic Potentials Trained on OMol25 Grow with Multireference Character at Transition States'
-AUTHORS = r'''% TODO confirm the order of authors, the affiliations and the corresponding author
+AUTHORS = r'''% TODO to confirm with the co-authors: order, the form of each name, corresponding author
 \author[1]{Benedikt Pabinger}
-\author[1]{Emma Christine Lei Hovmand}
 \author[2,3]{Andreas Burger}
+\author[1]{Emma Christine Lei Hovmand}
 \author[1]{Arghya Bhowmik*}
-\affil[1]{Department of Energy Conversion and Storage, Technical University of Denmark, 2800 Kgs.\ Lyngby, Denmark}
+\affil[1]{Department of Energy Conversion and Storage, Technical University of Denmark, 2800 Kongens Lyngby, Denmark}
 \affil[2]{University of Toronto, Toronto, Ontario, Canada}
 \affil[3]{Vector Institute, Toronto, Ontario, Canada}'''
-EMAIL = r'*Email: TODO corresponding author'
+EMAIL = r'*Email: arbh@dtu.dk'
 
 PRE = r'''\documentclass[letterpaper,12pt]{article}
 \usepackage[T1]{fontenc}
@@ -92,7 +92,7 @@ def body(name):
 def manuscript(local):
     pre = PRE.replace('%%BIB%%', BIB_LOCAL if local else BIB_OVERLEAF).replace('%%AUTH%%', '' if local else AUTH_OVERLEAF)
     if local:
-        head = '\\title{%s}\n\\author{Benedikt Pabinger, Emma Christine Lei Hovmand, Andreas Burger and Arghya Bhowmik}\n\\date{%s}\n' % (TITLE, EMAIL)
+        head = '\\title{%s}\n\\author{Benedikt Pabinger, Andreas Burger, Emma Christine Lei Hovmand and Arghya Bhowmik}\n\\date{%s}\n' % (TITLE, EMAIL)
         refs = '\\bibliographystyle{unsrtnat}\n\\bibliography{references}\n'
     else:
         head = '%s\n\\title{%s}\n\\date{%s}\n' % (AUTHORS, TITLE, EMAIL)
@@ -114,7 +114,7 @@ def si(local):
 '''
     title = 'Supporting Information\\\\[1ex] \\large ' + TITLE
     if local:
-        head = '\\title{%s}\n\\author{Benedikt Pabinger, Emma Christine Lei Hovmand, Andreas Burger and Arghya Bhowmik}\n\\date{}\n' % title
+        head = '\\title{%s}\n\\author{Benedikt Pabinger, Andreas Burger, Emma Christine Lei Hovmand and Arghya Bhowmik}\n\\date{}\n' % title
         refs = '\\bibliographystyle{unsrtnat}\n\\bibliography{references}\n'
     else:
         head = '%s\n\\title{%s}\n\\date{}\n' % (AUTHORS, title)
