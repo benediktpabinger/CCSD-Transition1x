@@ -24,7 +24,7 @@ INK, INK2, GRID = '#1f1f1e', '#5f5e58', '#e4e3df'
 M = ('esen', 'uma-s', 'uma-m', 'mace-omol')
 LABEL = {'esen': 'eSEN', 'uma-s': 'UMA-S', 'uma-m': 'UMA-M', 'mace-omol': 'MACE-OMol'}
 SPIN = {'cs': ('Closed-shell', '#2a78d6'), 'bs': ('Broken-symmetry', '#eb6834')}
-GRIDX = np.linspace(0, 1.6, 81)
+GRIDX = np.linspace(0, 2.8, 141)
 CAP = 100
 plt.rcParams.update({'font.size': 9, 'axes.edgecolor': INK2, 'axes.labelcolor': INK, 'xtick.color': INK2,
                      'ytick.color': INK2, 'text.color': INK, 'axes.spines.top': False, 'axes.spines.right': False,
