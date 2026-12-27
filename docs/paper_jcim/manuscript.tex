@@ -505,7 +505,7 @@ The force and barrier errors of all four models rise with $N_\mathrm{FOD}$ (Sect
   \end{tabular}
 \end{table}
 
-At the Transition1x transition states, the models are compared with these labels. To make sure that the larger errors there do not come from the 40 labels alone, we repeat the analysis of Section~\ref{sec:t1xforces} without them. The factor between high and low multireference character falls only from 1.9--2.3 to 1.8--2.0. Leaving out the 40 reactions also changes little at the located transition states (SI, Table~S6). These labels therefore do not explain the rise directly. They could still contribute indirectly, because a model trained on inconsistent labels may also be less accurate at similar structures whose labels are on the lowest solution. We test this with a control model.
+At the Transition1x transition states, the models are compared with these labels. To make sure that the larger errors at high multireference character do not come from the 40 labels that are not on the lowest SCF solution, we repeat the analysis of Section~\ref{sec:t1xforces} without them. The factor between high and low multireference character falls only from 1.9--2.3 to 1.8--2.0. Leaving out the 40 reactions also changes little at the located transition states (SI, Table~S6). These labels therefore do not explain the growth of the errors directly. They could still contribute indirectly, because a model trained on inconsistent labels may also be less accurate at similar structures whose labels are on the lowest solution. We test this with a control model.
 
 \FloatBarrier
 \subsection{Control Model}
