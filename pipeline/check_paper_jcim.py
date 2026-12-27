@@ -1,7 +1,7 @@
 """Check the numbers of the JCIM manuscript (docs/paper_jcim) against the results files.
 
 Covers the abstract, the counts in Methods, Results 3.1-3.5, the Discussion and Conclusion ranges, main-text Tables 1 to 3
-and the Supporting Information (Sections S1, S2, S4, S6, Tables S1, S2, S4-S9). Not covered: the settings of the search
+and the Supporting Information (Sections S1, S2, S4, S6, Tables S1, S2, S4-S10). Not covered: the settings of the search
 (SI Section S3, Table S3) and of MACE-T1x, which are settings and not results.
 Exits with 1 and lists every number that is missing from the text.
 
@@ -130,6 +130,26 @@ for k in ('<0.5', '0.5-1.0', '1.0-1.2', '>=1.2'):
     d = dc[('s2_located', k)]
     want(si, '& %d & %.2f & %.2f--%.2f & %d & %d & %d' % (d['n'], d['s2_median'], d['s2_p05'], d['s2_p95'], d['share_closed'],
                                                          d['share_partly'], d['share_full']), 'Table S9 ' + k)
+
+# --- saddle_robustness.csv: SI Table S10 (first-order saddle points only)
+sr = {(r['subset'], r['model'], r['quantity']): r for r in rows('saddle_robustness.csv')}
+fr = lambda r: '%.2f [%.2f--%.2f]' % (float(r['ratio']), float(r['ratio_lo']), float(r['ratio_hi']))
+for m in M:
+    s = sr[('saddle', m, 'force')]
+    want(si, '%-9s & %s & %s & %s & %s & %s & %s' % (NAME[m], s['n_low'], s['n_high'], fr(ms[(m, 'force')]), fr(s),
+                                                 fr(ms[(m, 'barrier')]), fr(sr[('saddle', m, 'barrier')])), 'Table S10 ' + m)
+    for q in ('force', 'barrier'):
+        if abs(float(sr[('all', m, q)]['ratio']) - float(ms[(m, q)]['ratio'])) > 0.005:
+            bad.append('saddle_robustness.csv: subset all differs from model_ts_summary.csv (%s %s)' % (m, q))
+sq = lambda sub, q: [float(sr[(sub, m, q)]['ratio']) for m in M]
+want(si, 'For the forces, the factor is %s, against %s for all located transition states. For the barriers, it is %s, against %s.' % (
+    rng(sq('saddle', 'force'), '%.1f', ' to '), rng(sq('all', 'force'), '%.1f', ' to '),
+    rng(sq('saddle', 'barrier'), '%.1f', ' to '), rng(sq('all', 'barrier'), '%.1f', ' to ')), 'S6 saddle points only')
+want(dis, 'similar factors if only the first-order saddle points of the model are used (SI, Table~S10)', 'limitations saddle points')
+for q in ('force', 'barrier'):
+    for m in M:
+        if not 0.8 <= float(sr[('saddle', m, q)]['ratio']) / float(sr[('all', m, q)]['ratio']) <= 1.4:
+            bad.append('limitations: "similar factors" no longer holds (%s %s)' % (m, q))
 
 # --- SI Tables S5 and S6
 for r in rows('bs_vs_cs_matched.csv'):

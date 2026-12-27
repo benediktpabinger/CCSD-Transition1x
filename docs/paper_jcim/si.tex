@@ -292,6 +292,28 @@ This is a short downhill relaxation in both directions, not a full intrinsic rea
   \end{tabular}
 \end{table}
 
+\paragraph{First-order saddle points only.} Not every located transition state is a first-order saddle point of the model by the check of Section~\ref{si:located}. Table~\ref{tab:S10} repeats the comparison between high and low multireference character of the main text with only the first-order saddle points (classes intended, intermediate, same end and other reaction). For the forces, the factor is 4.1 to 4.9, against 3.1 to 4.4 for all located transition states. For the barriers, it is 3.4 to 6.7, against 3.0 to 7.5. The growth of the errors therefore does not come from the structures that are not first-order saddle points.
+
+\begin{table}[htb]
+  \centering
+  \caption{Ratio of the median errors at high ($N_\mathrm{FOD} \geq 1$) and low (closed-shell, $N_\mathrm{FOD} < 0.2$) multireference character at the located transition states, for all of them and for the first-order saddle points of the model only, with 95\,\% bootstrap confidence intervals. $n$: number of first-order saddle points in the low and the high group (with a DFT force).}
+  \label{tab:S10}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrrcccc}
+    \toprule
+    & \multicolumn{2}{c}{$n$} & \multicolumn{2}{c}{Force error} & \multicolumn{2}{c}{Barrier error} \\
+    Model & low & high & all & saddle points & all & saddle points \\
+    \midrule
+    eSEN      & 127 & 89 & 3.13 [2.44--4.34] & 4.12 [2.86--5.71] & 4.88 [3.36--7.30] & 5.42 [3.34--8.69] \\
+    UMA-S     & 129 & 90 & 3.93 [2.96--4.94] & 4.34 [3.53--6.34] & 7.46 [4.39--10.28] & 6.69 [4.03--11.08] \\
+    UMA-M     & 129 & 93 & 3.74 [3.00--4.65] & 4.16 [3.58--6.01] & 2.97 [1.83--3.86] & 3.39 [2.27--4.37] \\
+    MACE-OMol & 127 & 102 & 4.41 [3.21--5.32] & 4.87 [3.78--6.62] & 6.43 [4.46--8.67] & 6.67 [4.33--9.31] \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+% Numbers: results/saddle_robustness.csv (pipeline/saddle_robustness.py), columns "all" from results/model_ts_summary.csv.
+
 \paragraph{MACE-T1x.} The control model is a MACE model (ScaleShiftMACE, 2 interaction layers, 1024 channels, $L_\mathrm{max} = 3$, correlation order 3, cutoff 6.0\,\AA{}, 72.4 million parameters). It was trained from scratch on the Transition1x training split with the $\omega$B97X/6-31G(d) energies and forces as targets, with a Huber loss ($\delta = 0.01$), an energy to force weight of 1 to 100, AdamW (learning rate $10^{-3}$) and 362 epochs of 100{,}000 randomly drawn structures each. Its force RMSE on the Transition1x test split is 81\,meV/\AA{}. Against its own labels at the 9,502 Transition1x transition states of its training split, the median force error is 17.5\,meV/\AA{} at low multireference character (closed-shell, $N_\mathrm{FOD} < 0.2$, $n = 4{,}946$) and 40.7\,meV/\AA{} at $N_\mathrm{FOD} \geq 1$ ($n = 167$), a ratio of 2.33 [2.09--2.53]. The ratio between broken-symmetry and closed-shell transition states at $0.4 \leq N_\mathrm{FOD} < 0.9$ is 1.06 [1.01--1.14] (688 and 1,234 transition states, spin class from OMol25).
 
 \paragraph{HOMO--LUMO gap.} We take the HOMO--LUMO gap of OMol25 at each of the 10,009 Transition1x transition states, as the smaller of the $\alpha$ and $\beta$ gaps. The Spearman rank correlation of the force error with the gap is $-0.37$ to $-0.38$ for the OMol25 models and $-0.36$ for MACE-T1x. With $N_\mathrm{FOD}$ it is 0.36 to 0.39. Gap and $N_\mathrm{FOD}$ are strongly correlated ($-0.81$). The partial rank correlations, each given the other quantity, are $-0.09$ to $-0.13$ between error and gap and 0.12 to 0.18 between error and $N_\mathrm{FOD}$. The two quantities can therefore not be separated with these data.
