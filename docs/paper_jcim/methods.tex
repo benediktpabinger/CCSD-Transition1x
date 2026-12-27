@@ -17,12 +17,12 @@ In contrast, OMol25 did not run a stability analysis when computing its labels. 
 
 % 2.1 Computational Details -- spin class
 \paragraph{Spin class.}
-We assign the spin class from the final UKS solution. A structure is \emph{broken-symmetry} if this solution has $\langle S^2\rangle > 0.05$, and \emph{closed-shell} otherwise.
+We assign each structure a spin class from its final UKS solution. A structure is \emph{broken-symmetry} if this solution has $\langle S^2\rangle > 0.05$, and \emph{closed-shell} otherwise.
 
 % 2.1 Computational Details -- multireference character
 % Numbers: results/fod_ts_all.csv (10,073), results/fod_model_ts.csv (1,662)
 \paragraph{Multireference character.}
-As a measure of multireference character, we use the fractional occupation number weighted electron density, $N_\mathrm{FOD}$.\cite{grimme2015fod} It counts the electrons in fractionally occupied orbitals of a finite-temperature DFT calculation. Values near zero mean that a single determinant describes the structure well, and larger values indicate stronger static correlation. We compute $N_\mathrm{FOD}$ with PBE/def2-SVP at $T_\mathrm{el} = 5000$\,K in PySCF 2.12.1.\cite{pyscf}
+As a measure of multireference character, we use the fractional occupation number weighted electron density, $N_\mathrm{FOD}$.\cite{grimme2015fod} It counts the electrons in fractionally occupied orbitals of a finite-temperature DFT calculation. Values near zero mean that a single determinant describes the structure well, and larger values indicate stronger static correlation. We compute $N_\mathrm{FOD}$ for each structure with PBE/def2-SVP at $T_\mathrm{el} = 5000$\,K in PySCF 2.12.1.\cite{pyscf}
 
 % 2.1 Computational Details -- models
 % Marks et al. used UMA-S 1.1, UMA-M 1.1, eSEN-S, MACE-OMol25 (marks.txt l. 285-297).
