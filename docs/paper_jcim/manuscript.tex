@@ -379,11 +379,11 @@ We therefore draw 510 reactions so that the set covers low and high multireferen
 \FloatBarrier
 \subsection{Evaluation at the Transition1x Transition States}
 \label{sec:evalt1x}
-We begin at the Transition1x transition states, which are part of the OMol25 training data. First, we check how well the models reproduce their training labels. We evaluate each model at these structures and compare its forces with the OMol25 labels. Second, we check the quality of the labels. We recompute all 10,009 transition states with the protocol of Section~\ref{sec:dft} and compare energy, forces and spin class with the labels. The \emph{force error} is the mean absolute difference between model and reference force components,
+We begin at the Transition1x transition states, which are part of the OMol25 training data. We do two things at these structures. First, we measure how well the models reproduce their training labels. We evaluate each model at every transition state and compare its forces with the OMol25 labels, which are the reference here. The \emph{force error} is the mean absolute difference between the force components of model and reference,
 \begin{equation}
   \mathrm{MAE}_F = \frac{1}{3N}\sum_{i=1}^{N}\sum_{\alpha=x,y,z} \left| F^\mathrm{model}_{i\alpha} - F^\mathrm{ref}_{i\alpha} \right|,
 \end{equation}
-where $N$ is the number of atoms. $N_\mathrm{FOD}$ is computed at the same structures. The control model, MACE-T1x, is evaluated in the same way against its own $\omega$B97X/6-31G(d) labels, at the 9,502 Transition1x transition states of its training split.
+where $N$ is the number of atoms. We sort the force errors by the $N_\mathrm{FOD}$ of the same structure. Second, we check whether the labels are on the lowest SCF solution. We recompute all 10,009 transition states with the protocol of Section~\ref{sec:dft} and compare energy, forces and spin class with the labels. The control model, MACE-T1x, is evaluated in the same way as the four models. Its reference are its own $\omega$B97X/6-31G(d) labels, at the 9,502 Transition1x transition states of its training split.
 
 \FloatBarrier
 \subsection{Transition-State Search}
