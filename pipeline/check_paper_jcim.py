@@ -115,7 +115,10 @@ dc = {}
 for r in rows('discussion_checks.csv'):
     dc.setdefault((r['check'], r['row']), {})[r['key']] = float(r['value'])
 same = [dc[('same_reactions', m)]['t1x_ratio'] for m in M]
-want(res, 'the factor is %s (SI, Table~S7)' % rng(same, '%.1f', ' to '), '3.2 same reactions')
+want(res, 'this is not due to the choice of reactions (SI, Table~S7)', '3.2 same reactions')
+want(si, 'The factor is %s, close to' % rng(same, '%.1f', ' to '), 'S6 same reactions')
+if max(same) >= min(float(ms[(m, 'force')]['ratio']) for m in M):
+    bad.append('3.2: "not due to the choice of reactions" no longer holds')
 for m in M:
     d = dc[('same_reactions', m)]
     want(si, '%-9s & %d & %d & %.1f & %.1f & %.2f [%.2f--%.2f] & %.1f' % (
